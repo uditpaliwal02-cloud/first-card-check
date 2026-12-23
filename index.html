@@ -43,6 +43,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;heigh
 .nav{display:flex;gap:22px;align-items:center;margin-top:6px}
 @media(min-width:900px){.table{grid-template-columns:1.12fr 1fr;grid-template-areas:"fan q" "say q";column-gap:56px;align-items:center}.fan{grid-area:fan;height:300px}.say1{grid-area:say;font-size:20px}.q{grid-area:q;padding:34px}.fan button{width:222px;margin-left:-111px;top:44px}.play{padding-block:26px 60px}}
 
+.sorts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.sorts button{border:2.5px solid var(--ink);background:#fff;border-radius:8px;min-height:46px;padding:6px 14px;font-weight:650;font-size:17px}.sorts [aria-pressed=true]{background:var(--ink);color:#fff}
 /* the result */
 .win{display:grid;gap:26px;padding-block:14px 26px;align-items:center}@media(min-width:900px){.win{grid-template-columns:1fr 1.05fr;gap:60px;padding-block:34px 60px}}
 .big{font-size:clamp(40px,6vw,68px);line-height:.95;margin:0 0 8px;text-wrap:balance}
@@ -87,13 +88,13 @@ footer{background:var(--ink);color:#fff;padding-block:26px 34px;font-size:16px}
 <div><h3>What a deposit card is</h3><p>You put money in a fixed deposit and the bank gives you a card against it. The deposit keeps earning interest, but it’s locked while the card is open. If you don’t pay your bill, the bank can take the money from it. A bank can still say no after you open the deposit, so ask how you’d get it back.</p></div>
 <div><h3>A credit card on UPI</h3><p>Only RuPay credit cards work on UPI, and only for paying shops. That’s why some cards here can’t do it. You can’t send money to a friend or draw cash that way.</p></div>
 <div><h3>The part most people miss</h3><p>If you pay even a little less than the full bill, interest is charged from the day you bought each thing. New purchases are charged from day one too, until you clear the bill.</p></div></div></details>
-<details><summary>How we pick, and what we leave out</summary><div class="gtk">
-<div><h3>The score</h3><p>It adds two years of fees to points for things that would annoy you. Lower is better. Ties go to the card where missing a bill costs less.</p></div>
+<details><summary>How we pick, and what we count</summary><div class="gtk">
+<div><h3>How we pick</h3><p>We take two years of fees, subtract half the cashback you could earn, and add a penalty for things that would annoy you, like no UPI. The lowest total wins. Ties go to the card where missing a bill costs less.</p></div>
 <div><h3>When banks disagree</h3><p>Banks’ own pages sometimes give different numbers. We use the bank’s latest dated document. If there isn’t one, we use the figure most sources give, and we say so next to it.</p></div>
-<div><h3>What this leaves out</h3><p>Rewards and cashback, because at a student’s spending the fees and mistakes matter more. This is information, not financial advice. Check the bank’s page before you apply.</p></div></div></details>
+<div><h3>Why only half the cashback</h3><p>Payments under ₹100, rent, fuel and college fees often earn nothing, so most students won’t get the full amount. Short offers and brand discounts aren’t counted. This is information, not financial advice. Check the bank’s page before you apply.</p></div></div></details>
 <details><summary>Cards we looked at but didn’t deal</summary><div><p class="s">They don’t fit this tool, or we couldn’t confirm enough. That doesn’t mean they’re bad.</p><div class="lst" id="held"></div></div></details>
 </div></section>
-<footer><div class="w"><p>By Udit Paliwal. No sign-up, no commission, and not connected with any bank. Nothing you pick leaves this page.</p><p style="margin:0">Card pictures are our own drawings, not the banks’ designs. Bank pages read on <span id="read"></span>. <span id="hand"></span> Code written with AI assistance.</p></div></footer>
+<footer><div class="w"><p>By Udit Paliwal. No sign-up, no commission, and not connected with any bank. <span id="priv">Nothing you pick leaves this page.</span></p><p style="margin:0">Card pictures are our own drawings, not the banks’ designs. Bank pages read on <span id="read"></span>. <span id="hand"></span> Code written with AI assistance.</p></div></footer>
 <script>
 // What a credit card bill costs if you pay in full, pay only the minimum, or miss it.
 // Simple daily interest on unpaid purchases, 18% GST on interest and fees.
@@ -171,6 +172,11 @@ const U = {
   axisCited: 'https://www.cardmanager.co.in/cards/axis-bank-my-zone-easy-credit-card',
   sliceTerms: 'https://slice.bank.in/cc-terms',
   sliceFees: 'https://slice.bank.in/cc-mitc',
+  hdfcBack: 'https://v.hdfc.bank.in/pixel-credit-card/index.html',
+  axisBack: 'https://cardinsider.com/axis-bank/axis-my-zone-easy-credit-card/',
+  oneBack: 'https://cardinsider.com/fintech-cards/onecard-credit-card/',
+  iciciBack: 'https://cardinsider.com/icici-bank/icici-bank-instant-platinum-credit-card/',
+  kotakReal: 'https://www.kotak811.bank.in/credit-cards/811-dream-different-credit-card-against-fd',
   slicePlan: 'https://slice.bank.in/slice-s',
   roar: 'https://roar.unity.bank.in/en/faq/general',
   one: 'https://www.sbm.bank.in/pdf/notice-board/SBM-one-card-MITC.pdf',
@@ -197,6 +203,9 @@ const U = {
   iciciStudent: 'https://www.icici.bank.in/card/credit-cards/student-credit-card',
   iciciBlog: 'https://www.icici.bank.in/personal-banking/blogs/card/credit-card/what-is-minimum-salary-required-for-credit-card-india',
 };
+// back: what you earn, as a % of spending. qr = shop QR codes on UPI, online = card payments online.
+// capQr / capOnline / cap: most you can earn in a month, in rupees. minSpend: spend less than this in a month and you earn nothing.
+// yearCost: cost of cashing in once a year. bonus(spend): extra rupees a month. Shown as "up to", because some spending never earns.
 const f = (label, text, st, src, note) => ({ label, text, st, src, note, checked: null });
 const gst = x => Math.round(x * 1.18);
 
@@ -205,36 +214,48 @@ const CARDS = [
     exit: fd => fd >= 10000 ? gst(249) : fd >= 5000 ? gst(150) : 0,
     fees: () => ({ join: 0, second: 0 }), feeNote: 'The app card is free. A plastic card costs up to ₹249 + GST if your deposit is under ₹10,000.',
     cost: limit => ({ rate: 3, minPct: 5, minFloor: 100, late: limit < 2000 ? { pct: 5, min: 0, max: 1250 } : { pct: 10, min: 0, max: 1250 } }),
-    facts: [f('Smallest deposit', '₹500', 'app', U.sup), f('Card limit', '90% of the deposit', 'app', U.sup), f('Joining fee', 'None', 'ok', U.supTerms), f('Yearly fee', 'None', 'ok', U.supTerms),
+    back: { qr: 1, online: 1, capQr: 500 },
+    facts: [f('Cashback on QR codes', '1%, up to ₹500 a month', 'ok', U.supTerms, 'Only when you pay from the super.money app, and only on ₹100 or more.'), f('Cashback online', '1%', 'ok', U.supTerms, 'Also 5% on Myntra and 2% on Flipkart when you pay by card, as an offer that can end.'),
+      f('Smallest deposit', '₹500', 'app', U.sup), f('Card limit', '90% of the deposit', 'app', U.sup), f('Joining fee', 'None', 'ok', U.supTerms), f('Yearly fee', 'None', 'ok', U.supTerms),
       f('Works on UPI', 'Yes, from the super.money app', 'app', U.sup), f('Age', '18 or older', 'app', U.sup), f('Closing early', 'Up to ₹249 + GST in the first year', 'ok', U.supTerms, '₹150 + GST for deposits of ₹5,000 to ₹9,999. Nothing below that.'), f('Interest', '3% a month', 'ok', U.supTerms)] },
   { id: 'wish', name: 'PhonePe Wish', by: 'Utkarsh bank, in the PhonePe app', minFd: 2000, limit: 0.9, upi: 'yes', lockMonths: 12, exit: () => gst(249),
     fees: () => ({ join: 0, second: 0 }), feeNote: 'The app card is free. A plastic card costs ₹249 + GST if your deposit is under ₹10,000.',
     cost: { rate: 3, minPct: 5, minFloor: 100, late: { pct: 10, min: 0, max: 1250 } },
-    facts: [f('Smallest deposit', '₹2,000', 'ok', U.wish), f('Card limit', 'Up to 90% of the deposit', 'ok', U.wish, 'It depends on your credit score, so a first-timer may get less.'), f('Joining fee', 'None', 'ok', U.wish), f('Yearly fee', 'None', 'ok', U.wish),
+    back: { qr: 1, online: 1, capQr: 150, capOnline: 200, bonus: s => s >= 15000 ? 200 : 0 },
+    facts: [f('Cashback on QR codes', '1%, up to ₹150 a month', 'ok', U.wishTerms, 'Paid from the PhonePe app, on ₹100 or more.'), f('Cashback online', '1%, up to ₹200 a month', 'ok', U.wishTerms, 'Only on listed brands like Amazon, Flipkart, Swiggy and Zomato, paid through PhonePe.'), f('Other perks', '₹200 extra in any month you spend ₹15,000', 'ok', U.wishTerms, 'Plus 3% on recharges and bills, up to ₹150 a month.'),
+      f('Smallest deposit', '₹2,000', 'ok', U.wish), f('Card limit', 'Up to 90% of the deposit', 'ok', U.wish, 'It depends on your credit score, so a first-timer may get less.'), f('Joining fee', 'None', 'ok', U.wish), f('Yearly fee', 'None', 'ok', U.wish),
       f('Works on UPI', 'Yes, RuPay', 'ok', U.wish), f('Age', '18 to 80', 'ok', U.wish), f('Closing early', 'Up to ₹249 + GST in the year after you get a plastic card', 'ok', U.wishTerms), f('Interest', '3% a month', 'ok', U.wish)] },
   { id: 'ksm', name: 'Kotak811 super.money', by: 'Kotak bank, in the super.money app', minFd: 1000, limit: 0.9, upi: 'yes', lockMonths: null, ageNote: 'Kotak’s documents for this card don’t give a minimum age, so check before you open the deposit.',
     fees: (s, u, fd) => ({ join: fd >= 5000 ? 0 : gst(249), second: 0 }), feeNote: 'Joining costs ₹249 + GST only if your deposit is under ₹5,000.',
     cost: { rate: 3.5, minPct: 1, minFloor: 100, late: HDFC_LATE },
-    facts: [f('Smallest deposit', '₹1,000', 'cited', U.ksmCited), f('Card limit', 'Up to 90% of the deposit', 'cited', U.ksmCited), f('Joining fee', 'None from a ₹5,000 deposit', 'ok', U.ksmFees, '₹249 + GST below that. Paisabazaar says it’s always free, but Kotak’s own document wins.'),
+    back: { qr: 1, online: 0, capQr: 500 },
+    facts: [f('Cashback on QR codes', '1%, up to ₹500 a month', 'cited', U.ksmCited, 'On ₹100 or more.'), f('Cashback online', '0% on most sites', 'cited', U.ksmCited, '5% on Myntra, 3% on Cleartrip and 2% on Flipkart, when you pay by card.'),
+      f('Smallest deposit', '₹1,000', 'cited', U.ksmCited), f('Card limit', 'Up to 90% of the deposit', 'cited', U.ksmCited), f('Joining fee', 'None from a ₹5,000 deposit', 'ok', U.ksmFees, '₹249 + GST below that. Paisabazaar says it’s always free, but Kotak’s own document wins.'),
       f('Yearly fee', 'None', 'ok', U.ksmFees), f('Works on UPI', 'Yes', 'cited', U.ksmCited), f('Age', 'Not found', 'missing', U.ksmFees), f('Interest', '3.5% a month', 'ok', U.ksmFees)] },
   { id: 'sury', name: 'Stable Money Suryoday', by: 'Suryoday bank, in the Stable Money app', minFd: 1000, limit: 0.9, upi: 'yes', lockMonths: 6, exit: () => 150, ageNote: 'Suryoday says “above 18”. If you’re exactly 18, ask before you open the deposit.',
     fees: () => ({ join: 0, second: 0 }), feeNote: 'The app card is free. A plastic card needs a deposit of ₹50,000.',
     cost: { rate: 2.95, minPct: 10, minFloor: 0, late: { pct: 1, min: 0, max: 250 } },
-    facts: [f('Smallest deposit', '₹1,000', 'cited', U.suryCited, 'Suryoday’s pages don’t give a figure.'), f('Card limit', 'Up to 90% of the deposit', 'ok', U.suryBlog),
+    back: { qr: 0.5, online: 0.5 },
+    facts: [f('Cashback on QR codes', '0.5%', 'cited', U.suryCited), f('Cashback online', '0.5%', 'ok', U.sury), f('Other perks', 'Up to 8 airport lounge visits a year', 'cited', U.suryCited),
+      f('Smallest deposit', '₹1,000', 'cited', U.suryCited, 'Suryoday’s pages don’t give a figure.'), f('Card limit', 'Up to 90% of the deposit', 'ok', U.suryBlog),
       f('Joining fee', 'None', 'ok', U.suryFees), f('Yearly fee', 'None', 'ok', U.suryFees), f('Works on UPI', 'Yes, RuPay', 'ok', U.sury), f('Age', 'Above 18', 'ok', U.sury),
       f('Closing early', '₹150 in the first 3 months', 'ok', U.suryChange), f('Interest', '2.95% a month', 'ok', U.suryFees)] },
   { id: 'earn', name: 'IDFC FIRST EA₹N', minFd: 5000, limit: 1, upi: 'yes', lockMonths: null,
     fees: s => ({ join: 0, second: s * 12 >= 100000 ? 0 : gst(499) }),
     feeNote: '₹499 + GST from the second year, unless you spend ₹1 lakh in a year.',
     cost: { rate: 3.85, missRate: 3.99, minPct: 2, minFloor: 100, late: { pct: 15, min: 100, max: 1300 } },
-    facts: [f('Smallest deposit', '₹5,000', 'ok', U.earn), f('Card limit', '100% of the deposit', 'ok', U.earn),
+    back: { qr: 1, online: 0.5, cap: 500 },
+    facts: [f('Cashback on QR codes', '1%, up to ₹500 a month', 'ok', U.earn, '1% from the IDFC FIRST app. It’s 0.5% from other UPI apps.'), f('Cashback online', '0.5%', 'ok', U.earn, 'Shares the same ₹500 cap.'), f('Other perks', '25% off films, up to ₹100 a month', 'ok', U.earn),
+      f('Smallest deposit', '₹5,000', 'ok', U.earn), f('Card limit', '100% of the deposit', 'ok', U.earn),
       f('Joining fee', '₹0 for now', 'settled', U.earn, 'A limited offer. The normal fee is ₹499 + GST, and another bank page still shows it.'),
       f('Yearly fee', '₹499 + GST from year 2', 'ok', U.earn), f('Works on UPI', 'Yes, virtual RuPay card', 'ok', U.earn),
       f('Age', '18 to 80', 'ok', U.earn), f('Interest', 'Up to 3.85% a month', 'general', U.idfcTerms, 'Set per person, from 0.71%. We use the highest. It goes up to 3.99% if you miss the minimum.')] },
   { id: 'kotak', name: 'Kotak811 Dream Different', minFd: 10000, limit: 0.9, upi: 'yes', lockMonths: 6, exit: () => gst(170),
     fees: () => ({ join: gst(424), second: 0 }), feeNote: 'About ₹500 once, then no yearly fee.',
     cost: { rate: 3.75, minPct: 1, minFloor: 100, late: HDFC_LATE },
-    facts: [f('Smallest deposit', '₹10,000', 'ok', U.kotakFd), f('Card limit', 'Up to 90% of the deposit', 'ok', U.kotakInfo),
+    back: { qr: 2, online: 2, capQr: 200, cap: 500, minSpend: 15000 },
+    facts: [f('Cashback on QR codes', '2%, up to ₹200 a month', 'ok', U.kotakInfo, 'Only in months you spend ₹15,000 or more. Otherwise nothing.'), f('Cashback online', '2%, up to ₹500 a month in all', 'ok', U.kotakInfo, 'Same ₹15,000 rule.'),
+      f('Smallest deposit', '₹10,000', 'ok', U.kotakFd), f('Card limit', 'Up to 90% of the deposit', 'ok', U.kotakInfo),
       f('Joining fee', '₹424 + GST', 'settled', U.kotakInfo, '₹500 with GST, from 1 September 2026. Kotak’s student page still says there is none.'),
       f('Yearly fee', 'None', 'settled', U.kotakInfo, 'Kotak’s October 2026 page says none. Its fee sheet could be read as charging ₹424 every year, so ask before you apply.'), f('Closing early', '₹170 + GST in the first 90 days', 'ok', U.kotakFees), f('Works on UPI', 'Yes, in the Kotak811 app', 'ok', U.kotakInfo),
       f('Age', '18 to 75', 'ok', U.kotakAge), f('Money locked for', 'At least 181 days', 'ok', U.kotakFd), f('Interest', '3.75% a month', 'ok', U.kotakFees)] },
@@ -242,42 +263,56 @@ const CARDS = [
     fees: s => ({ join: s * 3 >= 10000 ? 0 : gst(250), second: s * 12 >= 50000 ? 0 : gst(250) }),
     feeNote: 'The joining fee is waived if you spend ₹10,000 in 90 days, and the yearly fee if you spend ₹50,000 in a year.',
     cost: { rate: 3.75, minPct: 5, minFloor: 200, late: HDFC_LATE },
-    facts: [f('Smallest deposit', '₹15,000', 'ok', U.hdfcFaq, 'Up to ₹55,000 for this card.'), f('Card limit', '90% of the deposit', 'ok', U.hdfcFaq),
+    back: { qr: 1, online: 1, capQr: 500 },
+    facts: [f('Cashback on QR codes', '1%, up to ₹500 a month', 'ok', U.hdfcBack, 'On the RuPay version. You can cash in once you have ₹500.'), f('Cashback online', '1%', 'ok', U.hdfcBack, 'No monthly cap. 5% on HDFC’s SmartBuy site.'),
+      f('Smallest deposit', '₹15,000', 'ok', U.hdfcFaq, 'Up to ₹55,000 for this card.'), f('Card limit', '90% of the deposit', 'ok', U.hdfcFaq),
       f('Joining fee', '₹250 + tax, can be waived', 'ok', U.hdfcGo), f('Yearly fee', '₹250 + tax, can be waived', 'ok', U.hdfcGo),
       f('Works on UPI', 'Yes, RuPay version', 'ok', U.hdfcGo), f('Age', '18 to 75', 'settled', U.hdfcFd, 'From the deposit-card page. The PIXEL Go page starts at 21, so ask before you apply if you’re under 21.'),
       f('Money locked for', 'At least 1 year', 'ok', U.hdfcFd), f('Interest', '3.75% a month', 'general', U.hdfcTerms, 'From HDFC’s February 2026 terms. A newer version exists.')] },
   { id: 'one', name: 'OneCard', by: 'SBM Bank, in the OneCard app', minFd: 5000, limit: 0.9, upi: 'maybe', upiNote: 'It works on UPI only as a RuPay card. SBM Bank issues Visa and RuPay, and the app may give you a Federal Bank card instead, so ask first.', lockMonths: null, exit: () => 3000,
     fees: () => ({ join: 0, second: 0 }), feeNote: 'No joining or yearly fee.',
     cost: { rate: 3.75, minPct: 5, minFloor: 100, late: { slabs: [[250,0],[1000,250],[5000,500],[25000,1000],[null,1250]] } },
-    facts: [f('Smallest deposit', '₹5,000', 'ok', U.one), f('Card limit', '90% of the deposit', 'ok', U.one), f('Joining fee', 'None', 'ok', U.one), f('Yearly fee', 'None', 'ok', U.one),
+    back: { qr: 0, online: 0.2 },
+    facts: [f('Cashback on QR codes', '0%', 'ok', U.one, 'SBM Bank says the RuPay card earns no rewards.'), f('Cashback online', '0.2%', 'cited', U.oneBack, '1% on your top two categories, if you spend in at least three.'),
+      f('Smallest deposit', '₹5,000', 'ok', U.one), f('Card limit', '90% of the deposit', 'ok', U.one), f('Joining fee', 'None', 'ok', U.one), f('Yearly fee', 'None', 'ok', U.one),
       f('Works on UPI', 'Only if you get the RuPay card', 'ok', U.one), f('Age', '18 or older', 'ok', U.one), f('Closing early', 'Up to ₹3,000 in the first 6 months', 'settled', U.one, 'The same document also says ₹500 for a plastic card.'), f('Interest', '3.75% a month', 'ok', U.one)] },
   { id: 'wow', name: 'IDFC FIRST WOW!', minFd: 20000, limit: 1, upi: 'addon', lockMonths: null,
     fees: (s, upi) => ({ join: upi ? gst(199) : 0, second: upi ? gst(199) : 0 }), feeNote: 'Free by itself. Using it on UPI needs an extra digital card for ₹199 + GST every year.',
     cost: { rate: 3.85, missRate: 3.99, minPct: 2, minFloor: 100, late: { pct: 15, min: 100, max: 1300 } },
-    facts: [f('Smallest deposit', '₹20,000', 'ok', U.wow), f('Card limit', '100% of the deposit', 'ok', U.wow),
+    back: { qr: 0.375, online: 0.5, yearCost: gst(99) },
+    facts: [f('Cashback on QR codes', '0.375%', 'ok', U.wow, 'In points, with the extra UPI card.'), f('Cashback online', '0.5%', 'ok', U.wow, 'In points. Each time you cash in costs ₹99 + GST.'), f('Other perks', 'No fee for foreign currency', 'ok', U.wow),
+      f('Smallest deposit', '₹20,000', 'ok', U.wow), f('Card limit', '100% of the deposit', 'ok', U.wow),
       f('Joining fee', 'None', 'settled', U.wow, 'The bank’s student page also shows ₹199 + GST. That’s the extra UPI card.'), f('Yearly fee', 'None', 'ok', U.wow),
       f('Works on UPI', 'Only with an extra card at ₹199 + GST a year', 'ok', U.wow), f('Age', '18 to 80', 'ok', U.wow),
       f('Interest', 'Up to 3.85% a month', 'general', U.idfcTerms, 'Set per person, from 0.71%. We use the highest. It goes up to 3.99% if you miss the minimum.')] },
   { id: 'nomo', name: 'AU NOMO', minFd: 20000, limit: 0.8, upi: 'no', lockMonths: 24,
     fees: () => ({ join: gst(199), second: 0 }), feeNote: '₹199 + GST once, then free.',
     cost: { rate: 3.75, minPct: 5, minPctCarry: 2, minFloor: 100, late: { pct: 15, min: 10, max: 1300 } },
-    facts: [f('Smallest deposit', '₹20,000', 'ok', U.auCard), f('Card limit', 'Up to 80% of the deposit', 'general', U.auAgreement),
+    back: { qr: 0, online: 0.5, bonus: s => s >= 16667 ? 83 : s >= 8334 ? 42 : 0 },
+    facts: [f('Cashback on QR codes', '0%', 'ok', U.auCard, 'It doesn’t work on UPI.'), f('Cashback online', '0.5%', 'ok', U.auCard, 'In points. Plus ₹125 in points for spending ₹25,000 in three months, or double for ₹50,000.'),
+      f('Smallest deposit', '₹20,000', 'ok', U.auCard), f('Card limit', 'Up to 80% of the deposit', 'general', U.auAgreement),
       f('Joining fee', '₹199 + GST', 'ok', U.auCard), f('Yearly fee', 'None', 'ok', U.auCard), f('Works on UPI', 'No, it launched as a Visa card', 'ok', U.nomoVisa, 'From AU’s 2024 launch notice. Its current page doesn’t mention RuPay or UPI.'),
       f('Age', '18 to 99', 'ok', U.auCard), f('Money locked for', '24 months', 'ok', U.auCard), f('Interest', '3.75% a month', 'general', U.auFees)] },
   { id: 'axis', name: 'Axis MY Zone Easy', minFd: 15000, limit: 0.8, upi: 'maybe', lockMonths: null,
     fees: () => ({ join: gst(500), second: gst(500) }), feeNote: '₹500 + GST to join and again every year.',
     cost: { rate: 3.4, minPct: 2, minFloor: 100, late: { slabs: [[500,0],[5000,500],[10000,750],[50000,1200],[null,1300]] } },
-    facts: [f('Smallest deposit', '₹15,000', 'ok', U.axisFd), f('Card limit', '80% to 90% of the deposit', 'ok', U.axisFd),
+    back: { qr: 0.4, online: 0.4 },
+    facts: [f('Cashback on QR codes', '0.4%', 'cited', U.axisBack, 'If your card works on UPI at all.'), f('Cashback online', '0.4%', 'cited', U.axisBack, 'In points. Axis’s page gives the points but not what they’re worth.'), f('Other perks', '25% back on films, up to ₹1,000 a year', 'ok', U.axisCard),
+      f('Smallest deposit', '₹15,000', 'ok', U.axisFd), f('Card limit', '80% to 90% of the deposit', 'ok', U.axisFd),
       f('Joining fee', '₹500 + GST', 'settled', U.axisCard, 'Another Axis page says there is none.'), f('Yearly fee', '₹500 + GST', 'settled', U.axisCard, 'Another Axis page says there is none.'),
       f('Works on UPI', 'Not confirmed', 'cited', U.axisCited, 'This site says there’s a RuPay version. Axis’s page doesn’t say, and one cardholder’s number was a Visa one.'), f('Age', '18 or older', 'ok', U.axisFd), f('Interest', '3.40% a month', 'ok', U.axisTerms)] },
   { id: 'prime', name: 'BOBCARD PRIME', minFd: 30000, limit: null, upi: 'yes', lockMonths: null,
     fees: () => ({ join: 0, second: 0 }), feeNote: 'No joining or yearly fee.',
     cost: { rate: 3.75, minPct: 2, minFloor: 200, late: { slabs: [[100,0],[500,100],[1000,400],[10000,750],[25000,950],[50000,1100],[null,1300]] } },
-    facts: [f('Smallest deposit', '₹30,000', 'ok', U.bob), f('Card limit', 'Not found', 'missing', U.bob), f('Joining fee', 'None', 'ok', U.bob), f('Yearly fee', 'None', 'ok', U.bob),
+    back: { qr: 0.4, online: 0.4 },
+    facts: [f('Cashback on QR codes', '0.4%', 'ok', U.bob), f('Cashback online', '0.4%', 'ok', U.bob, 'In points, worth ₹0.20 each.'),
+      f('Smallest deposit', '₹30,000', 'ok', U.bob), f('Card limit', 'Not found', 'missing', U.bob), f('Joining fee', 'None', 'ok', U.bob), f('Yearly fee', 'None', 'ok', U.bob),
       f('Works on UPI', 'Yes', 'ok', U.bob), f('Age', '18 to 85', 'ok', U.bob), f('Interest', '3.75% a month', 'general', U.bobTerms)] },
   { id: 'icici', name: 'ICICI Instant Platinum', confirmUnder21: 'Confirm with ICICI before you apply. It says 18, but also that its cards mostly go to people 21 or older.', minFd: 50000, limit: 0.9, upi: 'no', lockMonths: 6,
     fees: () => ({ join: 0, second: 0 }), feeNote: 'No joining or yearly fee.', cost: null,
-    facts: [f('Smallest deposit', '₹50,000', 'settled', U.icici, 'Other ICICI pages say ₹10,000 and ₹20,000. This is the figure on the deposit-card page.'),
+    back: { qr: 0, online: 0.5, yearCost: gst(99) },
+    facts: [f('Cashback on QR codes', '0%', 'general', U.iciciUpi, 'It doesn’t work on UPI.'), f('Cashback online', '0.5%', 'cited', U.iciciBack, 'In points. Each time you cash in costs ₹99 + GST.'),
+      f('Smallest deposit', '₹50,000', 'settled', U.icici, 'Other ICICI pages say ₹10,000 and ₹20,000. This is the figure on the deposit-card page.'),
       f('Card limit', 'Up to 90% of the deposit', 'ok', U.icici), f('Joining fee', 'None', 'ok', U.iciciBlog), f('Yearly fee', 'None', 'ok', U.iciciBlog),
       f('Works on UPI', 'No', 'general', U.iciciUpi, 'It isn’t among the cards ICICI says work on UPI. Its Coral RuPay card is, and can also be taken against a deposit.'), f('Age', '18 or older', 'settled', U.iciciStudent, 'The same page says cards mostly go to people 21 or older.'), f('Money locked for', 'At least 180 days', 'ok', U.icici),
       f('Interest', 'Not found', 'missing', U.icici)] },
@@ -286,7 +321,9 @@ const CARDS = [
 // Needs no deposit, but the bank may say no. Never the pick: shown as something you could try.
 const TRY = { id: 'slice', name: 'slice',
   cost: { rate: 3.5, minPct: 5, minFloor: 200, late: HDFC_LATE },
-  facts: [f('Age', '18 or older', 'ok', U.sliceTerms), f('What you need first', 'A slice savings account', 'ok', U.sliceTerms), f('Income', 'No minimum stated', 'ok', U.sliceTerms, 'You have to give your job and income details, and they can affect your limit.'),
+  back: { qr: 1, online: 1 },
+    facts: [f('Cashback on QR codes', '1%', 'ok', U.sliceFees), f('Cashback online', '1%', 'ok', U.sliceFees, 'Not on fuel, rent, education or international payments.'),
+      f('Age', '18 or older', 'ok', U.sliceTerms), f('What you need first', 'A slice savings account', 'ok', U.sliceTerms), f('Income', 'No minimum stated', 'ok', U.sliceTerms, 'You have to give your job and income details, and they can affect your limit.'),
     f('Deposit', 'None', 'ok', U.sliceTerms), f('Joining and yearly fee', 'None', 'ok', U.sliceFees), f('Works on UPI', 'Yes', 'ok', U.sliceTerms), f('Interest', '3.5% a month', 'ok', U.sliceFees)],
   posts: [['A 20-year-old student was turned down for months, then approved with a ₹20,000 limit. They already had a credit score of 774.', 'https://technofino.in/community/threads/slice-bank-credit-card-approved.43301/page-11'],
     ['Others were turned down without knowing why, including someone’s friend earning ₹60,000 a month.', 'https://www.desidime.com/discussions/slice-credit-card-issue']] };
@@ -301,9 +338,11 @@ const HELD = [
   ['Novio cards', 'the app can give you a card from IOB, SBM or DCB, each with different terms', 'https://play.google.com/store/apps/details?id=com.novio.customer&hl=en_IN'],
 ];
 // Official page where the real card is shown.
-const REAL = { super: 'https://www.utkarsh.bank.in/personal/cards/credit-card/supercard', wish: U.wish, ksm: U.ksm, sury: 'https://suryoday.bank.in/personal/cards/credit-cards/secured-ssfb-rupay-platinum/', earn: U.earn, kotak: U.kotakInfo, go: U.hdfcGo,
-  one: 'https://www.getonecard.app/', wow: U.wow, nomo: U.auCard, axis: U.axisCard, prime: U.bob, icici: U.icici, slice: 'https://slice.bank.in/' };
-if (typeof module !== 'undefined') module.exports = { CARDS, HELD, TRY, READ, REAL };
+const REAL = { super: 'https://www.utkarsh.bank.in/personal/cards/credit-card/supercard', wish: U.wish, ksm: U.ksm, sury: U.sury, earn: U.earn, kotak: U.kotakReal, go: U.hdfcGo,
+  one: 'https://www.federal.bank.in/onecard', wow: U.wow, nomo: U.auCard, axis: U.axisCard, prime: U.bob, icici: 'https://www.icici.bank.in/personal-banking/cards/credit-card/Platinum-credit-key-privileges', slice: 'https://slice.bank.in/credit-card' };
+// Where to look on that page, when the card isn't the first thing you see.
+const LOOK = { sury: 'Scroll down to “Stable Money RuPay Platinum”. The other cards there are different versions.', wow: 'Scroll down to “Get your FIRST WOW! Credit Card instantly”. The black card in the corner is a different one.', one: 'This shows the metal Federal Bank version. A small deposit gets you a plastic one.', icici: 'ICICI’s page has no picture of this card.', prime: 'The card is just below the top banner.' };
+if (typeof module !== 'undefined') module.exports = { CARDS, HELD, TRY, READ, REAL, LOOK };
 
 // What cardholders say, in our own words. Never copy a post or name a user.
 // Keep a post only if it is first-hand and could change a student's decision: approval, UPI, the deposit,
@@ -357,6 +396,7 @@ if (typeof module !== 'undefined') module.exports = { REVIEWS };
 // How a card is picked. These are product decisions: change them here.
 const RULES = {
   feeYears: 2,       // compare this many years of fees
+  countBack: 0.5,    // count half the cashback: payments under ₹100, rent, fuel and college fees often earn nothing
   noUpi: 1500,       // you mostly scan QR codes and the card can't do it
   maybeUpi: 300,     // you mostly scan QR codes and it's likely but not confirmed
   smallLimit: 300,   // the limit is below one month of your spending
@@ -369,6 +409,14 @@ const costFor = (c, limit) => typeof c.cost === 'function' ? c.cost(limit) : c.c
 const missBill = (k, amount) => costOf(runBills({ amount, bills: 2, policy: 'none', ...k, rate: k.missRate || k.rate }));
 const missCost = (c, limit, spend) => { const k = costFor(c, limit); return k ? missBill(k, Math.min(spend, limit || spend)) : 1e6; };
 
+// Most cashback you could get in a year, in rupees. pay: 'qr' | 'online' | 'both'
+function cashback(c, spend, limit, pay) {
+  const b = c.back, s = Math.min(spend, limit || spend); if (!b || s < (b.minSpend || 0)) return 0;
+  const part = (rate, x, cap = Infinity) => Math.min(cap, x * rate / 100), q = pay === 'qr' ? s : pay === 'online' ? 0 : s / 2;
+  const month = Math.min(b.cap || Infinity, part(b.qr, q, b.capQr) + part(b.online, s - q, b.capOnline)) + (b.bonus ? b.bonus(s) : 0);
+  return Math.max(0, Math.round(month * 12 - (b.yearCost || 0)));
+}
+
 // Returns { verdict: 'wait' | 'pick', why, ranked, ruledOut }
 function decide(a, cards) {
   if (a.age === 'u18') return { verdict: 'wait', why: 'age', ranked: [], ruledOut: [] };
@@ -376,7 +424,7 @@ function decide(a, cards) {
   for (const c of cards) {
     if (a.fd < c.minFd) { ruledOut.push([c, `needs a deposit of ₹${c.minFd.toLocaleString('en-IN')}`]); continue; }
     const fd = Math.min(a.fd, c.maxFd || a.fd), limit = c.limit && Math.round(fd * c.limit);
-    const y = c.fees(a.spend, qr, fd), fees = y.join + y.second * (RULES.feeYears - 1), points = []; let score = fees;
+    const y = c.fees(a.spend, qr, fd), fees = y.join + y.second * (RULES.feeYears - 1), points = [], back = cashback(c, a.spend, limit, a.pay); let score = fees - back * RULES.feeYears * RULES.countBack;
     const add = (n, why) => { score += n; points.push([n, why]); };
     if (qr && c.upi === 'no') add(RULES.noUpi, 'it doesn’t work on UPI');
     if (qr && c.upi === 'maybe') add(RULES.maybeUpi, 'UPI isn’t confirmed');
@@ -385,7 +433,7 @@ function decide(a, cards) {
     const exit = c.exit ? c.exit(fd) : 0;
     if (exit) add(RULES.earlyExit, 'closing it early costs money');
     if (c.facts.some(x => ['Smallest deposit', 'Card limit', 'Age'].includes(x.label) && ['cited', 'missing'].includes(x.st))) add(RULES.unsure, 'the bank doesn’t state the deposit, limit or age');
-    ranked.push({ card: c, limit, fd, fees, score, points, exit, miss: missCost(c, limit, a.spend), confirm: a.age === '18' ? c.confirmUnder21 : '' });
+    ranked.push({ card: c, limit, fd, fees, back, score, points, exit, miss: missCost(c, limit, a.spend), confirm: a.age === '18' ? c.confirmUnder21 : '' });
   }
   ranked.sort((x, y) => x.score - y.score || x.miss - y.miss || x.card.minFd - y.card.minFd);
   // A card that may refuse you because of your age is never first. It becomes the alternative.
@@ -395,7 +443,7 @@ function decide(a, cards) {
   if (!ranked.length) return { verdict: 'wait', why: 'deposit', ranked, ruledOut };
   return { verdict: 'pick', why: null, ranked, ruledOut };
 }
-if (typeof module !== 'undefined') { Object.assign(globalThis, require('./engine.js')); module.exports = { decide, RULES, costFor, missBill }; }
+if (typeof module !== 'undefined') { Object.assign(globalThis, require('./engine.js')); module.exports = { decide, RULES, costFor, missBill, cashback }; }
 
 // Our own drawings, in the style of old Indian matchbox labels. They are not the banks' real card designs.
 const INK = '#231651', YEL = '#ffc93c', RED = '#e6391e', TEAL = '#00897b', PINK = '#ff9dc0', SKY = '#8fd3ee', WHT = '#ffffff', LEAF = '#2f9e44', BLUE = '#3451c6';
@@ -434,6 +482,10 @@ if (typeof module !== 'undefined') module.exports = { ART, cardArt };
 
 {
 const $=i=>document.getElementById(i),rs=n=>'₹'+Math.round(n).toLocaleString('en-IN'),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`,num=(n,a,b)=>`${n} ${n===1?a:b}`;
+// Visitor counting. Put your GoatCounter code here to turn it on, for example 'firstcard'. Empty = nothing is counted.
+// It counts steps, never answers. What each event means: METRICS.md
+const COUNTER='';
+if(COUNTER){const s=document.createElement('script');s.async=true;s.dataset.goatcounter=`https://${COUNTER}.goatcounter.com/count`;s.src='https://gc.zgo.at/count.js';document.head.append(s)}
 const track=s=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:s,title:s,event:true})}catch(e){}};
 const STEP=[0,500,1000,2500,5000,7500,10000,15000,20000,30000,50000];
 const QS=[
@@ -458,14 +510,14 @@ if(k==='spend'){const o=inn.filter(c=>(c.limit||1)*Math.min(a.fd,c.maxFd||a.fd)<
 $('fan').innerHTML=CARDS.map(c=>`<button type="button" data-hold="${c.id}" aria-label="${esc(c.name)}, drawn as ${ART[c.id][0]}">${cardArt(c.id)}</button>`).join('');
 function fan(){$('play').classList.toggle('going',step>0||done);const f=CARDS.map(c=>fate(c)),order=[...CARDS.keys()].filter(i=>f[i]!=='out').sort((x,y)=>(f[x]==='back'?0:1)-(f[y]==='back'?0:1)||x-y),n=order.length,wide=innerWidth>=900,span=Math.min(wide?58:50,(n-1)*11);
 [...$('fan').children].forEach((e,i)=>{const p=order.indexOf(i),r=n>1?p/(n-1)*span-span/2:0,h=held===CARDS[i].id;e.className=(f[i]||'')+(h?' held':'');e.style.setProperty('--r',(p<0?i*9-54:r)+'deg');e.style.setProperty('--y',h?'-26px':f[i]==='back'?'16px':'0px');e.style.setProperty('--z',p+1);e.tabIndex=p<0?-1:0;e.setAttribute('aria-hidden',p<0)});
-const c=held&&by[held];$('say1').textContent=c?`${c.name}: deposit from ${rs(c.minFd)}${c.limit?`, limit ${c.id==='axis'?'80% to 90%':c.limit*100+'%'} of it`:''}.`:msg||'Tap any card to pick it up.'}
+const c=held&&by[held];$('say1').textContent=c?`${c.name}: deposit from ${rs(c.minFd)}. Cashback ${c.back.qr}% on QR codes, ${c.back.online}% online.`:msg||'Tap any card to pick it up.'}
 
 function ask(focus){const Q=QS[step];$('q').innerHTML=`<div class="matches" role="img" aria-label="Question ${step+1} of 5">${QS.map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('')}</div><h2 tabindex="-1" id="qt">${Q.t}</h2>`+(Q.o?`<div class="opts" role="group" aria-labelledby="qt">${Q.o.map(([v,l])=>`<button type="button" data-ans="${v}" aria-pressed="${a[Q.k]===v}">${l}</button>`).join('')}</div>`:`<output id="qo"></output><input type="range" id="qr" aria-labelledby="qt" min="${Q.r[0]}" max="${Q.r[1]}" step="${Q.r[2]}" value="${Q.put(a[Q.k])}"><div class="ends"><span>${Q.r[3]}</span><span>${Q.r[4]}</span></div>`)+`<div class="nav">${Q.o?'':'<button type="button" class="btn" data-next>That’s my answer</button>'}${step?'<button type="button" class="link" data-prev>Go back</button>':''}</div>`;
 if(!Q.o)slide();if(focus)$('qt').focus({preventScroll:true})}
 function slide(){const Q=QS[step],e=$('qr');a[Q.k]=Q.get(+e.value);const t=Q.show(a[Q.k]);$('qo').textContent=t;e.setAttribute('aria-valuetext',t);e.style.setProperty('--p',(e.value-Q.r[0])/(Q.r[1]-Q.r[0])*100+'%')}
-function next(){const k=QS[step].k;if(!seen.has(k)){seen.add(k);track('answered-'+k);if(seen.size===3)track('answered-3-questions')}held=null;step++;msg=news(k);
+function next(){const k=QS[step].k;if(!seen.has(k)){if(!seen.size)track('started');seen.add(k);track('answered-'+k)}held=null;step++;msg=news(k);
 if(step>4||a.age==='u18'||(k==='fd'&&!a.fd)||done){finish();return}fan();ask(true);if(innerWidth<900)scrollTo({top:0,behavior:'instant'})}
-function finish(){if(!done)track('finished');done=true;step=5;view=null;slip='none';result();$('play').hidden=true;$('out').hidden=false;scrollTo({top:0,behavior:'instant'});const h=$('verdict');h&&h.focus({preventScroll:true})}
+function finish(){if(!done){const v=decide(full(),CARDS);track('finished');track(v.verdict==='pick'?'told-a-card':'told-to-wait')}done=true;step=5;view=null;slip='none';result();$('play').hidden=true;$('out').hidden=false;scrollTo({top:0,behavior:'instant'});const h=$('verdict');h&&h.focus({preventScroll:true})}
 function edit(i){step=i;held=null;msg='';$('play').hidden=false;$('out').hidden=true;fan();ask(true);scrollTo({top:0,behavior:'instant'})}
 
 const SAID={age:{u18:'Under 18','18':'18 to 20','21':'21 or older'},pay:{qr:'Pay by QR code',online:'Pay online',both:'QR and online'},short:{never:'Hardly ever run out',some:'Sometimes run out',often:'Run out most months'}};
@@ -473,42 +525,51 @@ const mine=()=>`<div class="mine" role="group" aria-label="Your answers. Choose 
 const ST={ok:'On the bank’s page',general:'The bank’s general card terms',settled:'Bank’s pages disagree',app:'On the app’s help page',cited:'From another site, not the bank’s page',missing:'Not found on the bank’s page'};
 const KIND={good:'Went well',bad:'Went badly',mixed:'Mixed'},site=u=>u.includes('desidime')?'DesiDime':'TechnoFino';
 const feeLine=r=>r.fees?`${rs(r.fees)} in fees over two years. ${r.card.feeNote}`:`No fees over two years${a.spend*12>=50000&&r.card.id==='go'?', at your spending':''}. ${r.card.feeNote}`;
-const why=r=>{const c=r.card,x=[];x.push([1,r.limit?`Your ${rs(r.fd)} deposit gets you a limit of up to ${rs(r.limit)}.`:`Your ${rs(r.fd)} deposit is enough. The bank doesn’t say what limit you’d get.`]);x.push([!r.fees,feeLine(r)]);
+const why=r=>{const c=r.card,x=[];x.push([1,r.limit?`Your ${rs(r.fd)} deposit gets you a limit of up to ${rs(r.limit)}.`:`Your ${rs(r.fd)} deposit is enough. The bank doesn’t say what limit you’d get.`]);x.push([!r.fees,feeLine(r)]);x.push([r.back>0,r.back?`Up to ${rs(r.back)} a year back at your spending. ${perk(c)}`:`No cashback at your spending. ${perk(c)}`]);
 if(a.pay==='qr')x.push([c.upi==='yes',c.upiNote||{yes:'Works when you scan a shop’s QR code.',addon:'Works on UPI only with a paid extra card, which is counted in the fees.',maybe:'We couldn’t confirm that it works on UPI. Ask for the RuPay version before you apply.',no:'It doesn’t work on UPI, so you can’t scan QR codes with it.'}[c.upi]]);
 if(c.lockMonths)x.push([0,`Your money stays locked for at least ${c.lockMonths===12?'a year':c.lockMonths===24?'two years':'about 6 months'}, and for as long as the card is open.`]);
 if(a.age==='18'&&c.ageNote)x.push([0,c.ageNote]);if(r.exit)x.push([0,`Closing it early can cost up to about ${rs(r.exit)}.`]);
 if(r.limit&&r.limit<a.spend)x.push([0,`The limit is less than the ${rs(a.spend)} you spend in a month, so you can’t put everything on it.`]);return x};
+const half=()=>a.pay==='online'?'Cashback online':'Cashback on QR codes';
+const perk=c=>{const x=c.facts.find(f=>f.label===half()),o=c.facts.find(f=>f.label==='Other perks');return`${x.text.replace(/^[\d.]+%/,m=>m+(a.pay==='online'?' online':' on QR codes'))}. ${x.note||''}${o?` Also: ${o.text[0].toLowerCase()+o.text.slice(1)}.`:''}`.trim()};
 const fact=(c,l)=>(c.facts.find(f=>f.label===l)||{}).text;
-const flip=r=>{const c=r.card,k=costFor(c,r.limit),amt=Math.min(a.spend,r.limit||a.spend);return`<div><button type="button" class="flip" data-flip aria-pressed="false" aria-label="${esc(c.name)} card. Flip it for the numbers."><span><span class="art">${cardArt(c.id)}</span><span class="bk"><span><span>Deposit from <b>${rs(c.minFd)}</b></span><span>Your limit <b>${r.limit?rs(r.limit):'Not published'}</b></span><span>Interest <b>${fact(c,'Interest')}</b></span><span>Miss a ${rs(amt)} bill <b>${k?rs(missBill(k,amt)):'Not known'}</b></span></span></span></span></button><p class="under s">Tap the card to flip it. This is our drawing, not the real card.</p></div>`};
+const flip=r=>{const c=r.card,k=costFor(c,r.limit),amt=Math.min(a.spend,r.limit||a.spend);return`<div><button type="button" class="flip" data-flip aria-pressed="false" aria-label="${esc(c.name)} card. Flip it for the numbers."><span><span class="art">${cardArt(c.id)}</span><span class="bk"><span><span>Deposit from <b>${rs(c.minFd)}</b></span><span>Your limit <b>${r.limit?rs(r.limit):'Not published'}</b></span><span>Cashback <b>${r.back?'Up to '+rs(r.back)+' a year':'None'}</b></span><span>Interest <b>${fact(c,'Interest')}</b></span><span>Miss a ${rs(amt)} bill <b>${k?rs(missBill(k,amt)):'Not known'}</b></span></span></span></span></button><p class="under s">Tap the card to flip it. This is our drawing, not the real card.</p></div>`};
 
-function winner(r,i,d){const c=r.card;return`<div class="w win${i===null?' deal':''}">${flip(r)}<div><h2 class="big" id="verdict" tabindex="-1">${i?esc(c.name):esc(c.name)+' fits you best'}</h2><p class="s">${c.by?`From ${c.by}. `:''}${i?`Number ${i+1} in your hand.`:''}</p>${r.confirm?`<p class="note">${r.confirm}</p>`:''}${a.short==='some'?'<p class="note">You sometimes run short, so only put things on it that you could pay for today.</p>':''}<ul class="pts">${why(r).map(([y,t])=>`<li class="${y?'':'no'}">${t}</li>`).join('')}</ul><p class="acts"><a class="btn" href="${REAL[c.id]}" target="_blank" rel="noopener">See the real card</a>${i?'<button type="button" class="link" data-view="0">Back to your best card</button>':''}</p></div></div>`}
-const strip=(d,v)=>`<section class="hand"><div class="w"><h2>The rest of your hand</h2><p>Best first. Tap one to look at it.</p><div class="strip">${d.ranked.map((r,i)=>`<button type="button" data-view="${i}" aria-pressed="${i===v}"><span class="art">${cardArt(r.card.id)}</span><b>${i+1}. ${esc(r.card.name)}</b>${r.fees?rs(r.fees)+' in fees':'No fees'}${r.confirm?'. May not take you until 21':r.points[0]?', but '+r.points[0][1]:''}</button>`).join('')}${d.ruledOut.map(([c,w])=>`<div class="gone"><span class="art">${cardArt(c.id)}</span><b>${esc(c.name)}</b>Out: ${w}</div>`).join('')}</div></div></section>`;
+function winner(r,i,d){const c=r.card;return`<div class="w win${i===null?' deal':''}">${flip(r)}<div><h2 class="big" id="verdict" tabindex="-1">${i?esc(c.name):esc(c.name)+' fits you best'}</h2><p class="s">${c.by?`From ${c.by}. `:''}${i?`Number ${i+1} in your hand.`:''}</p>${r.confirm?`<p class="note">${r.confirm}</p>`:''}${a.short==='some'?'<p class="note">You sometimes run short, so only put things on it that you could pay for today.</p>':''}<ul class="pts">${why(r).map(([y,t])=>`<li class="${y?'':'no'}">${t}</li>`).join('')}</ul><p class="acts"><a class="btn" href="${REAL[c.id]}" target="_blank" rel="noopener">${c.id==='icici'?'Go to the official page':'See the real card'}</a>${i?'<button type="button" class="link" data-view="0">Back to your best card</button>':''}</p>${LOOK[c.id]?`<p class="s">${LOOK[c.id]}</p>`:''}</div></div>`}
+const SORT=[['best','Best for you'],['back','Most cashback'],['fd','Smallest deposit'],['miss','Cheapest mistake']];let sort='best';
+const strip=(d,v)=>{const R=d.ranked.map((r,i)=>[r,i]),key={best:(x,y)=>x[1]-y[1],back:(x,y)=>y[0].back-x[0].back||x[1]-y[1],fd:(x,y)=>x[0].card.minFd-y[0].card.minFd||x[1]-y[1],miss:(x,y)=>x[0].miss-y[0].miss||x[1]-y[1]}[sort];
+const line=r=>`${sort==='fd'?`Deposit from ${rs(r.card.minFd)}`:sort==='miss'?(r.miss<1e6?`Missing a bill costs ${rs(r.miss)}`:'Cost of a missed bill not known'):r.back?`Up to ${rs(r.back)} a year back`:'No cashback for you'}<br>${r.fees?rs(r.fees)+' in fees over two years':'No fees'}${r.confirm?'<br>May not take you until 21':r.points.some(p=>/UPI/.test(p[1]))?'<br>'+(r.card.upi==='no'?'Doesn’t work on UPI':'UPI not confirmed'):''}`;
+return`<section class="hand" id="cmp"><div class="w"><h2>Compare your cards</h2><p>Tap one to look at it.</p><div class="sorts" role="group" aria-label="Sort the cards by">${SORT.map(([k,l])=>`<button type="button" data-sort="${k}" aria-pressed="${k===sort}">${l}</button>`).join('')}</div><div class="strip">${R.sort(key).map(([r,i],n)=>`<button type="button" data-view="${i}" aria-pressed="${i===v}"><span class="art">${cardArt(r.card.id)}</span><b>${n+1}. ${esc(r.card.name)}</b>${line(r)}</button>`).join('')}${d.ruledOut.map(([c,w])=>`<div class="gone"><span class="art">${cardArt(c.id)}</span><b>${esc(c.name)}</b>Out: ${w}</div>`).join('')}</div><p class="s" style="margin:6px 0 0;color:var(--ink)">Cashback is the most you could get. Payments under ₹100, rent, fuel and college fees often earn nothing.</p></div></section>`};
 const MODES=[['full','Pay it all'],['min','Pay only the minimum, for 6 months'],['none','Miss one bill']];
 function receipt(r){const k=costFor(r.card,r.limit),amt=Math.min(a.spend,r.limit||a.spend);if(!k)return`<div class="rc"><p>We can’t work this out, because we couldn’t find this card’s interest rate.</p></div>`;
 const b=runBills({amount:amt,bills:slip==='min'?7:2,policy:slip,...k,rate:slip==='none'?k.missRate||k.rate:k.rate}),sum=x=>b.reduce((s,y)=>s+y[x],0),t=costOf(b),cup=Math.round(t/20),row=(l,v)=>`<div><span>${l}</span><b>${rs(v)}</b></div>`;
 return`<div class="rc print" aria-live="polite">${row('What you bought',amt)}${sum('interest')?row('Interest',sum('interest')):''}${sum('fee')?row('Late fee',sum('fee')):''}${sum('gst')?row('GST on those',sum('gst')):''}<div class="t"><span>Extra you pay</span><b>${rs(t)}</b></div><p>${slip==='full'?'Paying on time costs nothing. This is the only good way to use a credit card.':slip==='min'?`After six months of paying, you still owe ${rs(b[6].principal)} of the ${rs(amt)}. The extra alone is about ${num(cup,'cup','cups')} of chai at ₹20.`:`That’s about ${num(cup,'cup','cups')} of chai at ₹20, for one missed date. It can also show up on your credit report.`}</p></div>`}
+const WHY=[['trust','I don’t trust the bank or app'],['deposit','I don’t want to lock money away'],['other-card','I want a different card'],['confusing','I didn’t understand it']];
+const poll=()=>COUNTER?`<section class="plain" id="poll"><div class="w"><h2>Does this pick make sense to you?</h2><div class="sorts"><button type="button" data-poll="yes">Yes</button><button type="button" data-poll="no">No</button></div></div></section>`:'';
 const oops=r=>`<section class="oops"><div class="w o2"><div><h2>Now mess it up on purpose</h2><p>Say you put ${rs(Math.min(a.spend,r.limit||a.spend))} on ${esc(r.card.name)}. What do you do when the bill comes?</p><div class="opts" role="group" aria-label="What you do with the bill">${MODES.map(([m,l])=>`<button type="button" data-slip="${m}" aria-pressed="${m===slip}">${l}</button>`).join('')}</div></div><div id="rc" style="display:grid">${receipt(r)}</div></div></section>`;
-const sliceIt=()=>`<section class="plain" style="background:var(--sun)"><div class="w try"><div><span class="art">${cardArt('slice')}</span><p class="s under">Our drawing. ${L(REAL.slice,'See the real card')}</p></div><div><h2>${a.fd?'Rather not lock money away?':'No deposit?'} You could try slice</h2><p>It’s free, works on UPI and takes people from 18. You need a slice savings account first. It doesn’t say how it decides, so it may turn you down.</p><ul class="pts"><li class="no">The normal card’s limit isn’t tied to money you’ve saved, so it’s easier to spend more than you have.</li><li class="no">Missing one ${rs(a.spend)} bill would cost about ${rs(missBill(TRY.cost,a.spend))}.</li><li class="no">If it turns you down, it may offer slice S, a paid plan that gives you a limit backed by your own savings. It costs ₹299 a month or ₹2,999 a year. superCard also gives you a limit backed by your own money, from ₹500, with no yearly fee. (${L(U.slicePlan,'slice S')})</li></ul><p class="s">${TRY.posts.map(([t,u])=>`${t} (${L(u,site(u))})`).join(' ')}</p><p class="s">Check for yourself: ${L(U.sliceTerms,'who can apply')} and ${L(U.sliceFees,'what it charges')}.</p>${a.age==='21'?`<p class="s">From age 21 you could also try Roarbank. It takes students and needs no deposit, but it can turn you down too. (${L(U.roar,'who can apply')})</p>`:''}</div></div></section>`;
+const sliceIt=()=>`<section class="plain" style="background:var(--sun)"><div class="w try"><div><span class="art">${cardArt('slice')}</span><p class="s under">Our drawing. ${L(REAL.slice,'See the real card')}</p></div><div><h2>${a.fd?'Rather not lock money away?':'No deposit?'} You could try slice</h2><p>It’s free, works on UPI and takes people from 18. You need a slice savings account first. It doesn’t say how it decides, so it may turn you down.</p><ul class="pts"><li>It gives 1% back, up to ${rs(cashback(TRY,a.spend,null,full().pay))} a year at your spending.</li><li class="no">The normal card’s limit isn’t tied to money you’ve saved, so it’s easier to spend more than you have.</li><li class="no">Missing one ${rs(a.spend)} bill would cost about ${rs(missBill(TRY.cost,a.spend))}.</li><li class="no">If it turns you down, it may offer slice S, a paid plan that gives you a limit backed by your own savings. It costs ₹299 a month or ₹2,999 a year. superCard also gives you a limit backed by your own money, from ₹500, with no yearly fee. (${L(U.slicePlan,'slice S')})</li></ul><p class="s">${TRY.posts.map(([t,u])=>`${t} (${L(u,site(u))})`).join(' ')}</p><p class="s">Check for yourself: ${L(U.sliceTerms,'who can apply')} and ${L(U.sliceFees,'what it charges')}.</p>${a.age==='21'?`<p class="s">From age 21 you could also try Roarbank. It takes students and needs no deposit, but it can turn you down too. (${L(U.roar,'who can apply')})</p>`:''}</div></div></section>`;
 const more=c=>{const l=REVIEWS[c.id]||[];return`<section class="plain"><div class="w"><h2>What people say about ${esc(c.name)}</h2>${l.length?`<p>One person’s experience each, from Indian money forums, in our words. We can’t check them, and they don’t affect which card we pick.</p><div class="says">${l.map(v=>`<div><b>${v.topic}</b><p>${v.text}</p><small>${KIND[v.kind]}${v.about?`. About ${v.about}`:''}. ${L(v.url,'Read it on '+site(v.url))}${v.year?`, ${v.year}`:', date not shown'}</small></div>`).join('')}</div>`:'<p>We looked, but found no useful first-hand posts about this card that we could open.</p>'}<div style="margin-top:26px"><details><summary>Where each number comes from</summary><div class="ft">${c.facts.map(f=>`<div><b>${f.label}</b><span>${f.text}${f.note?`<span class="n">${f.note}</span>`:''}</span>${L(f.src,ST[f.st]+(f.checked?`, checked ${f.checked}`:''))}</div>`).join('')}</div></details></div></div></section>`};
 const WAIT={age:['Too early, for now','We found no bank that gives a main card to someone under 18.',['Use UPI or a debit card for now.','If you want a head start, begin putting a little aside for a deposit.']],
 short:['Put the cards down','Running out most months is the clearest sign that a card would cost you money. A bill you can’t clear starts charging interest straight away.',['Try three months of finishing with even ₹500 left.','Keep using UPI from your account, where you can’t spend what you don’t have.','Then come back. The cards will still be here.']],
 deposit:['Save a deposit first','With no salary, the surest way to get a card is to lock some money in a fixed deposit. Some cards start at ₹500 to ₹1,000, so it doesn’t take much.',['Don’t borrow to make the deposit.','Another route is an add-on card on a parent’s account. It’s for people 18 or older, and your parent has to pay the bill.']]};
 function result(){const d=decide(full(),CARDS),top='<div class="w" style="padding-top:16px"><p class="brand" style="margin:0">First card check</p></div>',chg=`<div class="w"><h3>Change an answer</h3>${mine()}</div>`;
 if(d.verdict==='wait'){const T=WAIT[d.why];$('out').innerHTML=`${top}<div class="w win"><div class="fan" aria-hidden="true" style="height:210px;margin:0">${[-14,-5,4,13].map(r=>`<span style="position:absolute;left:50%;top:20px;width:210px;aspect-ratio:320/202;margin-left:-105px;border:4px solid var(--ink);border-radius:14px;transform:rotate(${r}deg);background:repeating-linear-gradient(45deg,#fff 0 7px,var(--red) 7px 17px)"></span>`).join('')}</div><div><h2 class="big" id="verdict" tabindex="-1">${T[0]}</h2><p>${T[1]}</p><ul class="pts">${T[2].map(x=>`<li>${x}</li>`).join('')}</ul></div></div>${chg}${d.why==='deposit'?sliceIt():''}`;return}
-const i=view===null?0:view,r=d.ranked[i];$('out').innerHTML=top+winner(r,view,d)+chg+oops(r)+strip(d,i)+more(r.card)+sliceIt()}
+const i=view===null?0:view,r=d.ranked[i];$('out').innerHTML=top+winner(r,view,d)+chg+poll()+strip(d,i)+oops(r)+more(r.card)+sliceIt()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const D=b.dataset;
 if(D.hold){held=held===D.hold?null:D.hold;fan()}
 else if('ans'in D){a[QS[step].k]=D.ans;next()}else if('next'in D)next()
 else if('prev'in D){step--;msg='';held=null;fan();ask(true)}
-else if('edit'in D)edit(+D.edit)
+else if('edit'in D){track('changed-answer');edit(+D.edit)}
+else if(D.poll){const P=$('poll').firstChild;track('poll-'+D.poll);P.innerHTML=D.poll==='no'?`<h2>What put you off?</h2><div class="sorts">${WHY.map(([k,l])=>`<button type="button" data-poll="no-${k}">${l}</button>`).join('')}</div>`:'<h2>Thanks, that helps.</h2>'}
 else if('again'in D){a=fresh();done=false;edit(0)}
 else if('flip'in D){const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);track('flipped-card')}
 else if('view'in D){const x=document.querySelector('.strip'),s=x?x.scrollLeft:0;view=+D.view;result();const y=document.querySelector('.strip');if(y)y.scrollLeft=s;scrollTo({top:0});$('verdict').focus({preventScroll:true})}
+else if(D.sort){sort=D.sort;const d=decide(full(),CARDS),t=document.createElement('div');t.innerHTML=strip(d,view||0);$('cmp').replaceWith(t.firstChild);document.querySelector(`[data-sort=${sort}]`).focus({preventScroll:true});track('sorted-cards')}
 else if(D.slip){slip=D.slip;const d=decide(full(),CARDS);$('rc').innerHTML=receipt(d.ranked[view||0]);document.querySelectorAll('[data-slip]').forEach(z=>z.setAttribute('aria-pressed',z===b));track('tried-a-slip')}
-else if(b.href)track(/technofino|desidime/.test(b.href)?'opened-review':'opened-bank-page')});
+else if(b.href)track(Object.values(REAL).includes(b.href)?'opened-real-card':/technofino|desidime/.test(b.href)?'opened-review':'opened-source')});
 document.addEventListener('input',e=>{if(e.target.id==='qr')slide()});addEventListener('resize',fan);
-$('read').textContent=READ;$('held').innerHTML=HELD.map(h=>`<div><b>${esc(h[0])}</b><span>${esc(h[1])}. ${L(h[2],'Source')}</span></div>`).join('');
+if(COUNTER)$('priv').textContent='We count visits and steps with GoatCounter, never your answers.';$('read').textContent=READ;$('held').innerHTML=HELD.map(h=>`<div><b>${esc(h[0])}</b><span>${esc(h[1])}. ${L(h[2],'Source')}</span></div>`).join('');
 const allF=[...CARDS,TRY].flatMap(c=>c.facts),ok=allF.filter(f=>f.checked).length;$('hand').textContent=ok===allF.length?'Every number has been checked by hand.':ok?`${ok} of ${allF.length} numbers checked by hand so far.`:'Draft: numbers not yet checked by hand.';
 fan();ask();
 }

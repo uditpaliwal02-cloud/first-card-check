@@ -15,9 +15,12 @@ A five-question tool for students in India with no salary. It picks a credit car
 | `build.py` | Joins them into `index.html` |
 | `First card number check.xlsx` | Checklist for checking every number by hand |
 | `tools/update_checklist.py` | Updates the checklist after `cards.js` changes |
+| `METRICS.md` | What we measure and what we'd do about it |
 | `TODO.md` | What's left, and who does it |
 
 Test: `node test/engine.test.js && node test/rules.test.js`. Build: `python3 build.py`.
+
+**How it picks:** two years of fees, minus half the cashback you could earn at your spending, plus penalties for things like no UPI. The lowest total wins. All of it is in `src/rules.js`.
 
 **When a bank's pages disagree:** its latest dated document wins, then the most widely cited figure. The page says so beside the number.
 
@@ -27,7 +30,7 @@ Test: `node test/engine.test.js && node test/rules.test.js`. Build: `python3 bui
 
 **Cards without a deposit:** slice is shown as something to try, never as the pick, because it doesn't publish how it decides.
 
-**Checks that run with the tests:** every card must have the seven key facts, the numbers used in the maths must match the numbers shown, "on the bank's page" must link to a bank's website, and every card left out must link to the reason.
+**Checks that run with the tests:** every card must have the nine key facts, the numbers used in the maths must match the numbers shown, "on the bank's page" must link to a bank's website, and every card left out must link to the reason.
 
 **Recheck, 23 December 2026:** the numbers for every card were checked against their sources again. It changed: WOW's UPI card (₹199 + GST a year, not once), IDFC's higher rate after a missed payment, Kotak's cancellation fee, slice (first left out on the word of other sites), Roarbank (age 21) and SBI Unnati (₹25,000). OneCard was added.
 
@@ -35,6 +38,6 @@ Test: `node test/engine.test.js && node test/rules.test.js`. Build: `python3 bui
 
 **Adding a review:** read the whole thread, including how it ended. Summarise it in your own words, link it, give the year, and don't name anyone. Keep it only if it's first-hand and could change a student's decision (approval, UPI, the deposit, charges, limits, credit score, support). Reviews never affect the pick.
 
-**Usage tracking:** the page sends step events if GoatCounter is added. Steps: `answered-age`, `answered-fd`, `answered-pay`, `answered-spend`, `answered-short`, `answered-3-questions`, `opened-bank-page`, `opened-review`. No answers are sent, only that a step happened. If you turn it on, say so on the page.
+**Measuring it:** events, funnel and targets are in `METRICS.md`. Counting is off until a GoatCounter code is set in `src/page.html`. It counts steps, never answers.
 
 Not connected with any bank. Information, not financial advice. Code written with AI assistance.

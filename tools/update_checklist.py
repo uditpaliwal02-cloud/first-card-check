@@ -7,7 +7,7 @@ import openpyxl
 from openpyxl.styles import Alignment
 from openpyxl.worksheet.cell_range import MultiCellRange
 
-FILE, FIRST = 'First card number check.xlsx', ['super', 'go', 'wow', 'earn', 'slice']
+FILE, FIRST = 'First card number check.xlsx', ['super', 'wish', 'go', 'earn', 'slice', 'kotak', 'wow']
 LABEL = {'ok': 'Stated on bank page', 'app': 'On the app’s help page', 'general': 'Bank’s general card terms',
          'settled': 'Bank’s pages disagree', 'cited': 'From another site', 'missing': 'Not found'}
 js = "const {CARDS,TRY}=require('./src/cards.js');console.log(JSON.stringify([...CARDS,TRY]))"
@@ -33,4 +33,6 @@ for row in ws.iter_rows(min_row=3, max_row=5):
     for c in row:
         if isinstance(c.value, str) and c.value.startswith('=COUNTA'): c.value = f'=COUNTA(G6:G{end})&" of {len(rows)}"'
 for d in ws.data_validations.dataValidation: d.sqref = MultiCellRange(f'G6:G{end}')
-wb.save(FILE); print(f'{len(rows)} rows written, {kept} answers kept')
+first = sum(1 for c in cards if c['id'] in FIRST[:5] for _ in c['facts'])
+ws['A2'] = f'Fill the two yellow columns. Start with the first {first} rows: they cover the five cards students will see most.'
+wb.save(FILE); print(f'First {first} rows matter most.'); print(f'{len(rows)} rows written, {kept} answers kept')
