@@ -2,92 +2,178 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>First card check</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="A short quiz for students in India with no salary. Five questions pick a credit card backed by a fixed deposit, or say to wait. It shows what paying only the minimum or missing a bill would cost, with the bank page behind each number. Pink page with a card drawing that updates live. Also: student credit card picker, secured card finder.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<meta name="theme-color" content="#ffb71b">
+<meta name="claude:search" content="A short card game for students in India with no salary. You hold a hand of 13 illustrated credit cards and five answers throw out the ones that don't fit, or tell you to wait. Then see what missing a bill would cost, with the bank page behind each number. Marigold page, matchbox-style card drawings. Also: student credit card picker, secured card finder.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..800&family=Modak&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffc6d3,#2b0916);--ink:light-dark(#3a0a1c,#ffe6ec);--soft:light-dark(#6e3148,#e3a9ba);--panel:light-dark(#fff,#3b1122);--line:light-dark(#f0c9d3,#5f2a3f);--hot:light-dark(#d4260f,#ff8a73);--deep:light-dark(#3a0a1c,#19040c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--sun:#ffb71b;--ink:#231651;--red:#e6391e;--teal:#00796b;--pink:#ff9dc0;--sky:#8fd3ee;--soft:#574b80}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1120px;margin:auto;padding-inline:max(4vw,16px)}
-h1{font-size:clamp(35px,5.6vw,52px);line-height:1.04;letter-spacing:-.025em;margin:0 0 12px;text-wrap:balance}h2{font-size:clamp(26px,3.6vw,36px);line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}h3{font-size:20px;margin:0 0 6px;line-height:1.25}
-p{margin:0 0 12px;max-width:64ch}a{color:inherit;text-underline-offset:3px}small,.s{font-size:15px;color:var(--soft)}button{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--sun);color:var(--ink);font:18px/1.5 "Anek Latin",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:auto;padding-inline:max(4vw,18px)}
+h1,.big{font-family:Modak,"Anek Latin",sans-serif;font-weight:400}
+h1{font-size:clamp(35px,6.4vw,76px);line-height:.94;margin:0;text-wrap:balance}
+h2{font-size:clamp(25px,3.4vw,34px);line-height:1.12;font-weight:800;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-size:21px;line-height:1.25;font-weight:750;margin:0 0 6px}
+p{margin:0 0 12px;max-width:62ch}a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit;cursor:pointer}small,.s{font-size:16px;color:var(--soft)}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}h2:focus,h3:focus{outline:0}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:8px;min-height:54px;padding:10px 26px;font-weight:700;font-size:19px}.btn:hover{background:#3a2a78}
+.play .s,.win .s,.try .s{color:var(--ink)}
+.link{background:none;border:0;padding:10px 0;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.art svg,svg.a{display:block;width:100%;height:auto}
+
+/* the game */
+.play{padding-block:16px 34px}.brand{font-weight:700;margin:0 0 10px;font-size:17px}
+.intro{margin:8px 0 0;font-size:18px;line-height:1.4;max-width:44ch}
+.table{display:grid;gap:10px}@media(max-width:899px){.going h1,.going .intro{display:none}}
+.fan{position:relative;height:196px;margin-top:6px}
+.fan button{position:absolute;left:50%;top:26px;width:176px;margin-left:-88px;padding:0;border:0;background:none;transform-origin:50% 270%;transform:translateY(var(--y,0)) rotate(var(--r,0deg)) scale(var(--k,1));transition:transform .5s cubic-bezier(.3,1.3,.5,1),opacity .35s,filter .3s;z-index:var(--z,1)}
+.fan button.held{--k:1.1;z-index:50}.fan .out{transform:translateY(190px) rotate(calc(var(--r)*2.4));opacity:0;pointer-events:none}.fan .back{filter:saturate(.45) brightness(.86)}
+.say1{min-height:54px;margin:0;font-weight:600;text-align:center;max-width:none;display:grid;align-content:center;text-wrap:balance}
+.q{background:#fff;border:3px solid var(--ink);border-radius:12px;outline:2px solid var(--ink);outline-offset:-11px;padding:26px 24px 24px}
+.matches{display:flex;gap:9px;margin:0 0 14px}.matches i{width:34px;height:14px;position:relative}.matches i::before{content:"";position:absolute;left:8px;right:0;top:5px;height:5px;background:#e3b878;border-radius:2px}.matches i::after{content:"";position:absolute;left:0;top:1px;width:13px;height:13px;border-radius:50%;background:#c9c2dc}.matches .on::after{background:var(--red)}.matches .on::before{background:var(--ink)}.matches .now::after{background:var(--sun);box-shadow:0 0 0 2.5px var(--ink)}
+.opts{display:grid;gap:10px;margin-top:14px}.opts button{border:2.5px solid var(--ink);background:#fff;border-radius:8px;min-height:54px;padding:8px 18px;font-weight:650;font-size:19px;text-align:left}.opts button:hover{background:var(--pink)}.opts [aria-pressed=true]{background:var(--ink);color:#fff}
+output{display:block;font-size:46px;font-weight:800;line-height:1.1;margin-top:8px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:52px;margin:0;background:none;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;border:2.5px solid var(--ink);background:linear-gradient(var(--red) 0 0) 0/var(--p) 100% no-repeat #fff}input[type=range]::-moz-range-track{height:10px;border-radius:7px;border:2.5px solid var(--ink);background:linear-gradient(var(--red) 0 0) 0/var(--p) 100% no-repeat #fff}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-17.5px;border-radius:50%;border:3px solid var(--ink);background:var(--coin) center/26px no-repeat var(--sun)}input[type=range]::-moz-range-thumb{width:38px;height:38px;border-radius:50%;border:3px solid var(--ink);background:var(--coin) center/26px no-repeat var(--sun)}
+:root{--coin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23231651' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4h12M6 9h12M6 4h4c7 0 7 9 0 9H6l9 8'/%3E%3C/svg%3E")}
+.ends{display:flex;justify-content:space-between;font-size:16px;color:var(--soft);margin-bottom:14px}
+.nav{display:flex;gap:22px;align-items:center;margin-top:6px}
+@media(min-width:900px){.table{grid-template-columns:1.12fr 1fr;grid-template-areas:"fan q" "say q";column-gap:56px;align-items:center}.fan{grid-area:fan;height:300px}.say1{grid-area:say;font-size:20px}.q{grid-area:q;padding:34px}.fan button{width:222px;margin-left:-111px;top:44px}.play{padding-block:26px 60px}}
+
+/* the result */
+.win{display:grid;gap:26px;padding-block:14px 26px;align-items:center}@media(min-width:900px){.win{grid-template-columns:1fr 1.05fr;gap:60px;padding-block:34px 60px}}
+.big{font-size:clamp(40px,6vw,68px);line-height:.95;margin:0 0 8px;text-wrap:balance}
+.flip{display:block;width:100%;max-width:470px;margin:0 auto;border:0;background:none;padding:0;perspective:1300px}
+.flip>span{display:grid;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.35,1.25,.5,1)}.flip[aria-pressed=true]>span{transform:rotateY(180deg)}
+.flip>span>*{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bk{transform:rotateY(180deg);background:#fff;border:4px solid var(--ink);border-radius:20px;overflow:hidden;text-align:left;display:grid;grid-template-rows:17% 1fr}.bk::before{content:"";background:var(--ink)}.bk>span{display:grid;align-content:space-evenly;padding:4px 20px}.bk>span>span{display:flex;justify-content:space-between;gap:12px;font-size:clamp(16px,4.3vw,20px);line-height:1.2}.bk b{white-space:nowrap}
+.deal .flip>span{animation:deal .9s cubic-bezier(.3,1.2,.5,1)}@keyframes deal{from{transform:translateY(70px) rotateY(-200deg) scale(.5)}}
+.under{text-align:center;max-width:none;margin:12px 0 0}
+.pts{list-style:none;padding:0;margin:14px 0 18px;display:grid;gap:9px}.pts li{padding-left:30px;position:relative}.pts li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;background:var(--ink);clip-path:polygon(0 52%,16% 36%,38% 58%,84% 8%,100% 24%,38% 88%)}.pts .no::before{clip-path:polygon(42% 0,58% 0,58% 64%,42% 64%,42% 78%,58% 78%,58% 94%,42% 94%,42% 64%)}
+.note{background:var(--ink);color:#fff;border-radius:8px;padding:12px 16px;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}.acts .btn{display:inline-grid;place-items:center;text-decoration:none}
+.mine{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 34px}.mine button{border:2.5px solid var(--ink);background:none;border-radius:8px;padding:6px 14px;min-height:46px;font-weight:600;font-size:16px}.mine button:hover{background:#fff}
+
+.hand{background:var(--sky);padding-block:34px 36px}.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;padding:8px max(4vw,18px) 14px;margin-inline:calc(-1*max(4vw,18px));scrollbar-color:var(--ink) transparent}
+.strip{align-items:flex-start}.strip>*{flex:0 0 194px;scroll-snap-align:center;padding:0;border:0;background:none;text-align:left;font-size:16px;line-height:1.35}.strip b{display:block;font-size:18px;margin-top:9px;line-height:1.2}.strip .art{display:block;transition:transform .25s}.strip button:hover .art,.strip [aria-pressed=true] .art{transform:translateY(-6px)}.strip [aria-pressed=true] b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}.strip .gone .art{filter:grayscale(1) brightness(1.1);opacity:.55}
+
+.oops{background:var(--pink);padding-block:36px 44px}.o2{display:grid;gap:26px}@media(min-width:900px){.o2{grid-template-columns:1fr 1fr;gap:60px;align-items:start}}
+.rc{background:#fff;padding:24px 24px 38px;max-width:420px;width:100%;justify-self:center;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),95% 100%,90% calc(100% - 12px),85% 100%,80% calc(100% - 12px),75% 100%,70% calc(100% - 12px),65% 100%,60% calc(100% - 12px),55% 100%,50% calc(100% - 12px),45% 100%,40% calc(100% - 12px),35% 100%,30% calc(100% - 12px),25% 100%,20% calc(100% - 12px),15% 100%,10% calc(100% - 12px),5% 100%,0 calc(100% - 12px))}
+.rc.print{animation:print .55s steps(9)}@keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.rc div{display:flex;justify-content:space-between;gap:14px;padding:5px 0;font-variant-numeric:tabular-nums}.rc .t{border-top:3px dashed var(--ink);margin-top:8px;padding-top:12px;align-items:baseline;font-weight:750}.rc .t b{font-size:44px;line-height:1;font-weight:800}.rc p{margin:12px 0 0}
+
+.plain{background:#fff;padding-block:36px 44px}
+.try{display:grid;gap:22px}@media(min-width:900px){.try{grid-template-columns:320px 1fr;gap:50px;align-items:center}}.try .art{max-width:300px}
+.says{display:grid;gap:0 50px;margin-top:12px}@media(min-width:760px){.says{grid-template-columns:1fr 1fr}}.says>div{padding:16px 0;border-top:3px solid var(--ink)}.says b{font-size:19px}.says p{margin:2px 0 6px}
+details{border-top:3px solid var(--ink)}details:last-of-type{border-bottom:3px solid var(--ink)}summary{cursor:pointer;font-weight:750;font-size:21px;padding:15px 40px 15px 0;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:8px;top:21px;width:12px;height:12px;border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(45deg);transition:transform .2s}details[open] summary::after{transform:translateY(6px) rotate(225deg)}details>div{padding-bottom:20px}
+.ft>div,.lst>div{padding:10px 0;border-top:1px solid #cfc8e2}.ft>div{display:grid;gap:0 20px}@media(min-width:760px){.ft>div{grid-template-columns:170px 1fr 260px}.lst{columns:2;column-gap:50px}.lst>div{break-inside:avoid}}.ft .n,.lst span{display:block;font-size:16px;color:var(--soft)}.ft a{font-size:16px}
+.gtk{display:grid;gap:18px 40px}@media(min-width:760px){.gtk{grid-template-columns:repeat(3,1fr)}}.gtk p{font-size:17px}
+footer{background:var(--ink);color:#fff;padding-block:26px 34px;font-size:16px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
-<style>
-.top{display:grid;gap:26px;padding-block:clamp(26px,5vw,58px) 26px}@media(min-width:820px){.top{grid-template-columns:1.15fr 1fr;align-items:center;gap:48px}}
-.card{aspect-ratio:1.586;width:100%;max-width:430px;justify-self:center;background:var(--hot);color:#fff;border-radius:20px;padding:clamp(18px,3vw,26px);display:grid;grid-template-rows:auto 1fr auto;position:relative;overflow:hidden;box-shadow:0 14px 0 -4px var(--deep)}
-:root[data-theme=dark] .card{color:#2b0916}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card{color:#2b0916}}
-.card::after{content:"";position:absolute;right:-22%;bottom:-62%;width:78%;aspect-ratio:1;border-radius:50%;background:#ffffff24}.card svg{width:46px;display:block}.card .lim{align-self:end;font-size:clamp(40px,9vw,58px);font-weight:700;letter-spacing:-.03em;line-height:1}.card span{font-size:15px;font-weight:500}.card .row{display:flex;justify-content:space-between;gap:12px;align-items:start}
-</style>
-<header class="w top"><div><h1>Your first credit card, if you should get one</h1><p>For students in India with no salary. Answer five questions to see which card you can really get, and what one slip would cost you on it.</p><p class="s">No sign-up, and nothing you pick is sent to a bank. No commission from any bank.</p></div>
-<div class="card" role="img" aria-label="Drawing of a credit card showing your likely limit"><div class="row"><svg viewBox="0 0 46 34" aria-hidden="true"><rect width="46" height="34" rx="6" fill="#ffd9a0"/><path d="M0 12h15v10H0M46 12H31v10h15M15 0v34M31 0v34" fill="none" stroke="#a8652b" stroke-width="2"/></svg><span id="cname"></span></div><div class="lim" id="clim"></div><span id="csub"></span></div></header>
-
-<style>
-.quiz{background:var(--panel);padding-block:clamp(26px,4vw,48px)}.two{display:grid;gap:36px}@media(min-width:820px){.two{grid-template-columns:1fr 1.1fr;gap:56px}}
-fieldset{border:0;padding:0;margin:0 0 24px}legend{font-weight:700;font-size:18px;padding:0;margin-bottom:9px;line-height:1.3}.ch{display:flex;flex-wrap:wrap;gap:8px}.ch input{position:absolute;opacity:0}.ch label{border:1.5px solid var(--ink);min-height:44px;padding:9px 15px;cursor:pointer;line-height:1.4;border-radius:22px}.ch input:checked+label{background:var(--ink);color:var(--panel)}.ch input:focus-visible+label{outline:3px solid var(--hot);outline-offset:2px}output{display:block;font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot);cursor:pointer}.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
-.res ul{margin:0 0 18px;padding-left:20px}.res li{margin-bottom:5px}
-.slip{display:grid;gap:12px;margin:8px 0 12px}.slip div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.slip i{grid-column:1/-1;height:14px;background:var(--line);border-radius:0 4px 4px 0}.slip i::before{content:"";display:block;height:100%;width:var(--w);background:var(--hot);border-radius:0 4px 4px 0}
-.alt{border-top:1px solid var(--line);padding-top:14px;margin-top:18px}
-</style>
-<main class="quiz"><div class="w two"><form id="q"></form><section class="res" id="res" aria-live="polite"></section></div></main>
-
-<style>.facts{padding-block:clamp(28px,4vw,54px)}.ft{display:grid;margin:14px 0 0;border-top:1px solid var(--soft)}.ft>div{display:grid;gap:2px 20px;padding:12px 0;border-bottom:1px solid var(--soft)}@media(min-width:700px){.ft>div{grid-template-columns:170px minmax(0,1fr) 250px}}.ft b{font-weight:700}.ft .n{color:var(--soft);font-size:15px;display:block}.ft a{font-size:15px}.say{display:grid;gap:14px;margin-top:16px}@media(min-width:760px){.say{grid-template-columns:repeat(2,minmax(0,1fr))}}.say div{background:var(--panel);padding:18px 20px;border-radius:14px}.say b{display:block;margin-bottom:4px}.say p{margin:0 0 8px}</style>
-<section class="w facts" id="facts"></section>
-
-<style>.deep{background:var(--deep);color:#ffe6ec;padding-block:clamp(28px,4vw,54px)}.deep .s{color:#e8b6c5}.list{display:grid;gap:0 44px;margin-top:14px}@media(min-width:760px){.list{grid-template-columns:1fr 1fr}}.list div{padding:11px 0;border-bottom:1px solid #ffffff38}.list span{display:block;font-size:15px;color:#e8b6c5}</style>
-<section class="deep"><div class="w"><h2>Every card we looked at</h2><p class="s">In order for your answers. The score adds two years of fees to points for things that would annoy you. Lower is better. Ties go to the card where missing a bill costs less.</p><div class="list" id="all"></div><h3 style="margin-top:32px">Looked at, but not ranked</h3><p class="s">They don’t fit this tool, or we couldn’t confirm enough. That doesn’t mean they’re bad.</p><div class="list" id="held"></div></div></section>
-
-<style>.how{padding-block:clamp(28px,4vw,54px)}.how h3{margin-top:0}.g3{display:grid;gap:26px;margin-top:18px}@media(min-width:760px){.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}}.g3 p{font-size:16px}</style>
-<section class="w how"><h2>Good to know</h2><div class="g3">
-<div><h3>A credit card on UPI</h3><p>Only RuPay credit cards work on UPI, and only for paying shops. That’s why some cards here can’t do it. You can’t send money to a friend or draw cash that way.</p></div>
+<header class="play" id="play"><div class="w">
+<p class="brand">First card check</p>
+<h1>Your first credit card, if you should get one</h1>
+<p class="intro">For students in India with no salary. You’re holding 13 cards. Five answers throw out the ones that don’t fit.</p>
+<div class="table"><div class="fan" id="fan" role="group" aria-label="Cards still in your hand"></div><p class="say1" id="say1" aria-live="polite"></p><section class="q" id="q"></section></div>
+</div></header>
+<main id="out" hidden></main>
+<section class="plain"><div class="w"><h2>Good to know</h2>
+<details><summary>How deposit cards and UPI work</summary><div class="gtk">
 <div><h3>What a deposit card is</h3><p>You put money in a fixed deposit and the bank gives you a card against it. The deposit keeps earning interest, but it’s locked while the card is open. If you don’t pay your bill, the bank can take the money from it. A bank can still say no after you open the deposit, so ask how you’d get it back.</p></div>
-<div><h3>The part most people miss</h3><p>If you pay even a little less than the full bill, interest is charged from the day you bought each thing. New purchases are charged from day one too, until you clear the bill.</p></div>
-<div><h3>How the cost is worked out</h3><p>One month of your spending, bought 17 days before the bill. Nothing new after that. Simple daily interest at the card’s rate, plus late fees and 18% GST. The method matches worked examples from HDFC, Kotak and ICICI.</p></div>
+<div><h3>A credit card on UPI</h3><p>Only RuPay credit cards work on UPI, and only for paying shops. That’s why some cards here can’t do it. You can’t send money to a friend or draw cash that way.</p></div>
+<div><h3>The part most people miss</h3><p>If you pay even a little less than the full bill, interest is charged from the day you bought each thing. New purchases are charged from day one too, until you clear the bill.</p></div></div></details>
+<details><summary>How we pick, and what we leave out</summary><div class="gtk">
+<div><h3>The score</h3><p>It adds two years of fees to points for things that would annoy you. Lower is better. Ties go to the card where missing a bill costs less.</p></div>
 <div><h3>When banks disagree</h3><p>Banks’ own pages sometimes give different numbers. We use the bank’s latest dated document. If there isn’t one, we use the figure most sources give, and we say so next to it.</p></div>
-<div><h3>What this leaves out</h3><p>Rewards and cashback, because at a student’s spending the fees and mistakes matter more. This is information, not financial advice. Check the bank’s page before you apply.</p></div></div>
-<p class="s" style="margin-top:28px">By Udit Paliwal. Not connected with any bank. Bank pages read on <span id="read"></span>. <span id="hand"></span> Code written with AI assistance.</p></section>
+<div><h3>What this leaves out</h3><p>Rewards and cashback, because at a student’s spending the fees and mistakes matter more. This is information, not financial advice. Check the bank’s page before you apply.</p></div></div></details>
+<details><summary>Cards we looked at but didn’t deal</summary><div><p class="s">They don’t fit this tool, or we couldn’t confirm enough. That doesn’t mean they’re bad.</p><div class="lst" id="held"></div></div></details>
+</div></section>
+<footer><div class="w"><p>By Udit Paliwal. No sign-up, no commission, and not connected with any bank. Nothing you pick leaves this page.</p><p style="margin:0">Card pictures are our own drawings, not the banks’ designs. Bank pages read on <span id="read"></span>. <span id="hand"></span> Code written with AI assistance.</p></div></footer>
 <script>
 /*SRC*/
 {
-const $=i=>document.getElementById(i),rs=n=>'₹'+Math.round(n).toLocaleString('en-IN'),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+const $=i=>document.getElementById(i),rs=n=>'₹'+Math.round(n).toLocaleString('en-IN'),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`,num=(n,a,b)=>`${n} ${n===1?a:b}`;
 const track=s=>{try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:s,title:s,event:true})}catch(e){}};
-const QS=[['age','How old are you?',[['u18','Under 18'],['18','18 to 20'],['21','21 or older']]],
-['fd','How much could you lock away for a few months and not miss?'],
-['pay','How do you mostly pay?',[['qr','Scanning QR codes'],['online','Online'],['both','A bit of both']]],
-['spend','What do you spend in a month?'],
-['short','Do you run out of money before the month ends?',[['never','Hardly ever'],['some','Sometimes'],['often','Most months']]]];
-const STEP=[0,500,1000,2500,5000,7500,10000,15000,20000,30000,50000],SL={fd:[0,STEP.length-1,1,'Nothing yet','₹50,000+',v=>STEP[v],v=>STEP.indexOf(v),v=>!v?'Nothing yet':rs(v)+(v===50000?' or more':'')],spend:[500,25000,500,'₹500','₹25,000+',v=>v,v=>v,v=>rs(v)+(v===25000?' or more':'')]};
-let a={age:'18',fd:15000,pay:'qr',spend:5000,short:'never'},touched=new Set();
+const STEP=[0,500,1000,2500,5000,7500,10000,15000,20000,30000,50000];
+const QS=[
+{k:'age',t:'How old are you?',o:[['u18','Under 18'],['18','18 to 20'],['21','21 or older']]},
+{k:'fd',t:'How much could you lock away for a few months and not miss?',r:[0,STEP.length-1,1,'Nothing yet','₹50,000+'],get:v=>STEP[v],put:v=>STEP.indexOf(v),show:v=>!v?'Nothing yet':rs(v)+(v===50000?'+':'')},
+{k:'pay',t:'How do you mostly pay?',o:[['qr','Scanning QR codes'],['online','Online'],['both','A bit of both']]},
+{k:'spend',t:'What do you spend in a month?',r:[500,25000,500,'₹500','₹25,000+'],get:v=>v,put:v=>v,show:v=>rs(v)+(v===25000?'+':'')},
+{k:'short',t:'Do you run out of money before the month ends?',o:[['never','Hardly ever'],['some','Sometimes'],['often','Most months']]}];
+const fresh=()=>({age:null,fd:5000,pay:null,spend:5000,short:null});
+let a=fresh(),step=0,done=false,held=null,view=null,slip='none',msg='',seen=new Set();
+const by=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const full=()=>({age:a.age||'18',fd:a.fd,pay:a.pay||'both',spend:a.spend,short:a.short||'never'});
+// What each answer does to a card in the hand: 'out', 'back' (still possible, but worse) or ''
+const fate=(c,s=step)=>{if(a.age==='u18')return'out';if(s>1&&a.fd<c.minFd)return'out';
+return(s>0&&a.age==='18'&&c.confirmUnder21)||(s>2&&a.pay==='qr'&&c.upi==='no')||(s>3&&(c.limit||1)*Math.min(a.fd,c.maxFd||a.fd)<a.spend)?'back':''};
+function news(k){const inn=CARDS.filter(c=>fate(c)!=='out'),n=inn.length,left=`${num(n,'card','cards')} left.`;
+if(k==='age')return a.age==='18'?`${num(CARDS.filter(c=>c.confirmUnder21).length,'card','cards')} may not take you until 21, so they go to the back.`:'You’re old enough for all 13.';
+if(k==='fd'){const o=CARDS.length-n;return o?`${num(o,'card needs','cards need')} a bigger deposit, so ${o===1?'it’s':'they’re'} out. ${left}`:'Your deposit covers all 13.'}
+if(k==='pay'){const o=inn.filter(c=>c.upi==='no').length;return a.pay==='qr'?(o?`${num(o,'card doesn’t','cards don’t')} work on UPI, so ${o===1?'it goes':'they go'} to the back.`:'UPI doesn’t rule out any card you have left.'):`UPI matters less for you. ${left}`}
+if(k==='spend'){const o=inn.filter(c=>(c.limit||1)*Math.min(a.fd,c.maxFd||a.fd)<a.spend).length;return o?`${o===n?'Your deposit gives':num(o,'card gives','cards give')} a limit below what you spend in a month.`:'Every card left covers a month of your spending.'}return''}
+
+$('fan').innerHTML=CARDS.map(c=>`<button type="button" data-hold="${c.id}" aria-label="${esc(c.name)}, drawn as ${ART[c.id][0]}">${cardArt(c.id)}</button>`).join('');
+function fan(){$('play').classList.toggle('going',step>0||done);const f=CARDS.map(c=>fate(c)),order=[...CARDS.keys()].filter(i=>f[i]!=='out').sort((x,y)=>(f[x]==='back'?0:1)-(f[y]==='back'?0:1)||x-y),n=order.length,wide=innerWidth>=900,span=Math.min(wide?58:50,(n-1)*11);
+[...$('fan').children].forEach((e,i)=>{const p=order.indexOf(i),r=n>1?p/(n-1)*span-span/2:0,h=held===CARDS[i].id;e.className=(f[i]||'')+(h?' held':'');e.style.setProperty('--r',(p<0?i*9-54:r)+'deg');e.style.setProperty('--y',h?'-26px':f[i]==='back'?'16px':'0px');e.style.setProperty('--z',p+1);e.tabIndex=p<0?-1:0;e.setAttribute('aria-hidden',p<0)});
+const c=held&&by[held];$('say1').textContent=c?`${c.name}: deposit from ${rs(c.minFd)}${c.limit?`, limit ${c.id==='axis'?'80% to 90%':c.limit*100+'%'} of it`:''}.`:msg||'Tap any card to pick it up.'}
+
+function ask(focus){const Q=QS[step];$('q').innerHTML=`<div class="matches" role="img" aria-label="Question ${step+1} of 5">${QS.map((_,i)=>`<i class="${i<step?'on':i===step?'now':''}"></i>`).join('')}</div><h2 tabindex="-1" id="qt">${Q.t}</h2>`+(Q.o?`<div class="opts" role="group" aria-labelledby="qt">${Q.o.map(([v,l])=>`<button type="button" data-ans="${v}" aria-pressed="${a[Q.k]===v}">${l}</button>`).join('')}</div>`:`<output id="qo"></output><input type="range" id="qr" aria-labelledby="qt" min="${Q.r[0]}" max="${Q.r[1]}" step="${Q.r[2]}" value="${Q.put(a[Q.k])}"><div class="ends"><span>${Q.r[3]}</span><span>${Q.r[4]}</span></div>`)+`<div class="nav">${Q.o?'':'<button type="button" class="btn" data-next>That’s my answer</button>'}${step?'<button type="button" class="link" data-prev>Go back</button>':''}</div>`;
+if(!Q.o)slide();if(focus)$('qt').focus({preventScroll:true})}
+function slide(){const Q=QS[step],e=$('qr');a[Q.k]=Q.get(+e.value);const t=Q.show(a[Q.k]);$('qo').textContent=t;e.setAttribute('aria-valuetext',t);e.style.setProperty('--p',(e.value-Q.r[0])/(Q.r[1]-Q.r[0])*100+'%')}
+function next(){const k=QS[step].k;if(!seen.has(k)){seen.add(k);track('answered-'+k);if(seen.size===3)track('answered-3-questions')}held=null;step++;msg=news(k);
+if(step>4||a.age==='u18'||(k==='fd'&&!a.fd)||done){finish();return}fan();ask(true);if(innerWidth<900)scrollTo({top:0,behavior:'instant'})}
+function finish(){if(!done)track('finished');done=true;step=5;view=null;slip='none';result();$('play').hidden=true;$('out').hidden=false;scrollTo({top:0,behavior:'instant'});const h=$('verdict');h&&h.focus({preventScroll:true})}
+function edit(i){step=i;held=null;msg='';$('play').hidden=false;$('out').hidden=true;fan();ask(true);scrollTo({top:0,behavior:'instant'})}
+
+const SAID={age:{u18:'Under 18','18':'18 to 20','21':'21 or older'},pay:{qr:'Pay by QR code',online:'Pay online',both:'QR and online'},short:{never:'Hardly ever run out',some:'Sometimes run out',often:'Run out most months'}};
+const mine=()=>`<div class="mine" role="group" aria-label="Your answers. Choose one to change it.">${QS.map((Q,i)=>{const v=a[Q.k];if(v===null||(a.age==='u18'&&i)||(!a.fd&&i>1))return'';return`<button type="button" data-edit="${i}">${Q.k==='fd'?(v?Q.show(v)+' to lock away':'Nothing to lock away'):Q.k==='spend'?Q.show(v)+' a month':SAID[Q.k][v]}</button>`}).join('')}<button type="button" class="link" style="border:0;text-decoration:underline" data-again>Start again</button></div>`;
 const ST={ok:'On the bank’s page',general:'The bank’s general card terms',settled:'Bank’s pages disagree',app:'On the app’s help page',cited:'From another site, not the bank’s page',missing:'Not found on the bank’s page'};
-$('q').innerHTML=QS.map(([k,t,o])=>o?`<fieldset><legend>${t}</legend><div class="ch">${o.map(([v,l])=>`<input type="radio" name="${k}" id="${k}-${v}" value="${v}"><label for="${k}-${v}">${l}</label>`).join('')}</div></fieldset>`:`<fieldset><legend><label for="${k}">${t}</label></legend><output for="${k}" id="${k}-o"></output><input type="range" id="${k}" name="${k}" min="${SL[k][0]}" max="${SL[k][1]}" step="${SL[k][2]}"><div class="ends"><span>${SL[k][3]}</span><span>${SL[k][4]}</span></div></fieldset>`).join('');
-$('read').textContent=READ;$('held').innerHTML=HELD.map(h=>`<div><b>${esc(h[0])}</b><span>${esc(h[1])}. <a href="${h[2]}" target="_blank" rel="noopener">Source</a></span></div>`).join('');
-const allF=[...CARDS,TRY].flatMap(c=>c.facts),done=allF.filter(f=>f.checked).length;$('hand').textContent=done===allF.length?'Every number has been checked by hand.':done?`${done} of ${allF.length} numbers checked by hand so far.`:'Draft: numbers not yet checked by hand.';
-const slip=c=>{const amt=Math.min(a.spend,c.limit||a.spend);const k=costFor(c.card,c.limit);if(!k)return'<p class="s">We can’t show the cost of a slip, because we couldn’t find this card’s interest rate.</p>';
-const m=costOf(runBills({amount:amt,bills:7,policy:'min',...k})),z=missBill(k,amt),x=Math.max(m,z);
-return`<h3>If you slip up on a ${rs(amt)} bill</h3><div class="slip"><div><span>Pay it all on time</span><b>₹0</b><i style="--w:0%"></i></div><div><span>Pay only the minimum for 6 months</span><b>${rs(m)}</b><i style="--w:${m/x*100}%"></i></div><div><span>Miss one bill completely</span><b>${rs(z)}</b><i style="--w:${z/x*100}%"></i></div></div>${m>z?'':`<p class="s">One missed bill costs more than six months of minimum payments, because of the late fee.</p>`}`};
-const KIND={good:'Went well',bad:'Went badly',mixed:'Mixed'};
-const site=u=>u.includes('desidime')?'DesiDime':'TechnoFino';
-const say=c=>{const l=REVIEWS[c.id]||[];return`<h2 style="margin-top:44px">What people say</h2>`+(l.length?`<p>One person’s experience each, from Indian money forums, in our words. We keep only posts that could change your decision: getting approved, UPI, the deposit, charges, limits and credit scores. We can’t check them, and they don’t affect which card we pick.</p><div class="say">${l.map(v=>`<div><b>${v.topic}</b><p>${v.text}</p><small>${KIND[v.kind]}${v.about?`. About ${v.about}`:''}. <a href="${v.url}" target="_blank" rel="noopener">Read it on ${site(v.url)}</a>${v.year?`, ${v.year}`:', date not shown'}</small></div>`).join('')}</div>`:`<p>We looked, but found no useful first-hand posts about this card that we could open.</p>`)};
-const tryIt=()=>{const z=missBill(TRY.cost,a.spend),L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-return`<div class="alt"><h3>${a.fd?'Rather not lock money away?':'No deposit?'} You could try slice</h3><p>It’s free, works on UPI and takes people from 18. You need a slice savings account first. It doesn’t say how it decides, so it may turn you down.</p><ul><li>The normal card’s limit isn’t tied to money you’ve saved, so it’s easier to spend more than you have.</li><li>Missing one ${rs(a.spend)} bill would cost about ${rs(z)}.</li><li>If it turns you down, it may offer slice S, a paid plan that gives you a limit backed by your own savings. It costs ₹299 a month or ₹2,999 a year. superCard also gives you a limit backed by your own money, from ₹500, with no yearly fee. (${L(U.slicePlan,'slice S')})</li></ul><p class="s">${TRY.posts.map(([t,u])=>`${t} (${L(u,site(u))})`).join(' ')}</p><p class="s">Check for yourself: ${L(U.sliceTerms,'who can apply')} and ${L(U.sliceFees,'what it charges')}.</p>${a.age==='21'?`<p class="s">From age 21 you could also try Roarbank. It takes students and needs no deposit, but it can turn you down too. (${L(U.roar,'who can apply')})</p>`:''}</div>`};
-const feeLine=p=>{const t=p.fees;return t?`${rs(t)} in fees over two years. ${p.card.feeNote}`:`No fees over two years${a.spend*12>=50000&&p.card.id==='go'?', at your spending':''}. ${p.card.feeNote}`};
-const why=p=>[`Your ${rs(p.fd)} deposit is enough${p.limit?`, and gives you a limit of up to ${rs(p.limit)}`:'. The bank doesn’t say what limit you’d get'}.`,feeLine(p),...(a.pay==='qr'?[p.card.upiNote||{yes:'Works when you scan a shop’s QR code.',addon:'Works on UPI only with the paid add-on, which is counted in the fees.',maybe:'We couldn’t confirm that it works on UPI. Ask for the RuPay version before you apply.',no:'It doesn’t work on UPI, so you can’t scan QR codes with it.'}[p.card.upi]]:[]),...(p.card.lockMonths?[`Your money stays locked for at least ${p.card.lockMonths===12?'a year':p.card.lockMonths===24?'two years':'about 6 months'}, and for as long as the card is open.`]:[]),...(a.age==='18'&&p.card.ageNote?[p.card.ageNote]:[]),...(p.exit?[`Closing it early can cost up to about ${rs(p.exit)}.`]:[]),...(p.limit&&p.limit<a.spend?[`The limit is less than the ${rs(a.spend)} you spend in a month, so you can’t put everything on it.`]:[])];
-function draw(){const d=decide(a,CARDS),p=d.ranked[0];QS.forEach(([k])=>{if(SL[k]){const s=SL[k];$(k).value=s[6](a[k]);$(k+'-o').textContent=s[7](a[k]);$(k).setAttribute('aria-valuetext',s[7](a[k]))}else{const e=$(k+'-'+a[k]);if(e)e.checked=true}});
-if(d.verdict==='wait'){$('cname').textContent='';$('clim').textContent='Not yet';$('csub').textContent='Come back when things change';
-const T={age:['You need to be 18 first','We found no bank that gives a main card to someone under 18.',['Use UPI or a debit card for now.','If you want a head start, begin putting a little aside for a deposit.']],
-short:['Don’t get one yet','Running out most months is the clearest sign that a card would cost you money. A bill you can’t clear starts charging interest straight away.',['Try three months of finishing with even ₹500 left.','Keep using UPI from your account, where you can’t spend what you don’t have.','Then come back. The cards will still be here.']],
-deposit:['Not yet: save a deposit first','With no salary, the surest way to get a card is to lock some money in a fixed deposit. Some cards start at ₹500 to ₹1,000, so it doesn’t take much.',['Don’t borrow to make the deposit.','Another route is an add-on card on a parent’s account. It’s for people 18 or older, and your parent has to pay the bill.']]}[d.why];
-$('res').innerHTML=`<h2>${T[0]}</h2><p>${T[1]}</p><ul>${T[2].map(x=>`<li>${x}</li>`).join('')}</ul>${d.why==='deposit'?tryIt():''}`;$('facts').innerHTML='';$('facts').style.display='none'}
-else{$('cname').textContent=p.card.name;$('clim').textContent=p.limit?rs(p.limit):'Limit?';$('csub').textContent=p.limit?'Highest limit you’d get':'The bank doesn’t publish it';$('facts').style.display='';
-const n=d.ranked[1];$('res').innerHTML=`<h2>${esc(p.card.name)} fits you best</h2>${p.card.by?`<p class="s">From ${p.card.by}.</p>`:''}${a.short==='some'?'<p>You sometimes run short, so only put things on it that you could pay for today.</p>':''}<ul>${why(p).map(x=>`<li>${x}</li>`).join('')}</ul>${slip(p)}${n?`<div class="alt"><h3>${n.confirm?'Alternative':'Next best'}: ${esc(n.card.name)}</h3>${n.confirm?`<p><b>${n.confirm}</b></p>`:''}<p>${n.limit?`Limit up to ${rs(n.limit)}. `:''}${feeLine(n)}</p></div>`:''}${tryIt()}`;
-$('facts').innerHTML=`<h2>Where each number comes from</h2><p>For ${esc(p.card.name.replace('!',''))}. Open each link and check before you apply.</p><div class="ft">${p.card.facts.map(f=>`<div><b>${f.label}</b><span>${f.text}${f.note?`<span class="n">${f.note}</span>`:''}</span><a href="${f.src}" target="_blank" rel="noopener">${ST[f.st]}${f.checked?`, checked ${f.checked}`:''}</a></div>`).join('')}</div>${say(p.card)}`}
-$('all').innerHTML=d.ranked.map(r=>`<div><b>${esc(r.card.name)}: ${r.score}</b><span>${rs(r.fees)} fees${r.points.map(x=>`, +${x[0]} because ${x[1]}`).join('')}${r.confirm?'. Moved down: may not accept under 21':''}</span></div>`).join('')+d.ruledOut.map(([c,w])=>`<div><b>${esc(c.name)}</b><span>Ruled out: ${w}</span></div>`).join('')||'<div><b>None for now</b><span>Every card here needs you to be 18 or older.</span></div>'}
-const set=(k,v)=>{a[k]=SL[k]?SL[k][5](+v):v;draw()};
-$('q').addEventListener('input',e=>set(e.target.name,e.target.value));
-$('q').addEventListener('change',e=>{const k=e.target.name;if(!touched.has(k)){touched.add(k);track('answered-'+k);if(touched.size===3)track('answered-3-questions')}});
-$('q').addEventListener('submit',e=>e.preventDefault());
-document.addEventListener('click',e=>{const l=e.target.closest('a[href^="https://"]');if(l)track(/technofino|desidime/.test(l.href)?'opened-review':'opened-bank-page')});
-const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>a);const go=d=>{if(d&&d.age)a={...a,...d};draw()};hot&&hot.ready?hot.ready(go):go(hot&&hot.data);if(!$('spend-o').textContent)draw();
+const KIND={good:'Went well',bad:'Went badly',mixed:'Mixed'},site=u=>u.includes('desidime')?'DesiDime':'TechnoFino';
+const feeLine=r=>r.fees?`${rs(r.fees)} in fees over two years. ${r.card.feeNote}`:`No fees over two years${a.spend*12>=50000&&r.card.id==='go'?', at your spending':''}. ${r.card.feeNote}`;
+const why=r=>{const c=r.card,x=[];x.push([1,r.limit?`Your ${rs(r.fd)} deposit gets you a limit of up to ${rs(r.limit)}.`:`Your ${rs(r.fd)} deposit is enough. The bank doesn’t say what limit you’d get.`]);x.push([!r.fees,feeLine(r)]);
+if(a.pay==='qr')x.push([c.upi==='yes',c.upiNote||{yes:'Works when you scan a shop’s QR code.',addon:'Works on UPI only with a paid extra card, which is counted in the fees.',maybe:'We couldn’t confirm that it works on UPI. Ask for the RuPay version before you apply.',no:'It doesn’t work on UPI, so you can’t scan QR codes with it.'}[c.upi]]);
+if(c.lockMonths)x.push([0,`Your money stays locked for at least ${c.lockMonths===12?'a year':c.lockMonths===24?'two years':'about 6 months'}, and for as long as the card is open.`]);
+if(a.age==='18'&&c.ageNote)x.push([0,c.ageNote]);if(r.exit)x.push([0,`Closing it early can cost up to about ${rs(r.exit)}.`]);
+if(r.limit&&r.limit<a.spend)x.push([0,`The limit is less than the ${rs(a.spend)} you spend in a month, so you can’t put everything on it.`]);return x};
+const fact=(c,l)=>(c.facts.find(f=>f.label===l)||{}).text;
+const flip=r=>{const c=r.card,k=costFor(c,r.limit),amt=Math.min(a.spend,r.limit||a.spend);return`<div><button type="button" class="flip" data-flip aria-pressed="false" aria-label="${esc(c.name)} card. Flip it for the numbers."><span><span class="art">${cardArt(c.id)}</span><span class="bk"><span><span>Deposit from <b>${rs(c.minFd)}</b></span><span>Your limit <b>${r.limit?rs(r.limit):'Not published'}</b></span><span>Interest <b>${fact(c,'Interest')}</b></span><span>Miss a ${rs(amt)} bill <b>${k?rs(missBill(k,amt)):'Not known'}</b></span></span></span></span></button><p class="under s">Tap the card to flip it. This is our drawing, not the real card.</p></div>`};
+
+function winner(r,i,d){const c=r.card;return`<div class="w win${i===null?' deal':''}">${flip(r)}<div><h2 class="big" id="verdict" tabindex="-1">${i?esc(c.name):esc(c.name)+' fits you best'}</h2><p class="s">${c.by?`From ${c.by}. `:''}${i?`Number ${i+1} in your hand.`:''}</p>${r.confirm?`<p class="note">${r.confirm}</p>`:''}${a.short==='some'?'<p class="note">You sometimes run short, so only put things on it that you could pay for today.</p>':''}<ul class="pts">${why(r).map(([y,t])=>`<li class="${y?'':'no'}">${t}</li>`).join('')}</ul><p class="acts"><a class="btn" href="${REAL[c.id]}" target="_blank" rel="noopener">See the real card</a>${i?'<button type="button" class="link" data-view="0">Back to your best card</button>':''}</p></div></div>`}
+const strip=(d,v)=>`<section class="hand"><div class="w"><h2>The rest of your hand</h2><p>Best first. Tap one to look at it.</p><div class="strip">${d.ranked.map((r,i)=>`<button type="button" data-view="${i}" aria-pressed="${i===v}"><span class="art">${cardArt(r.card.id)}</span><b>${i+1}. ${esc(r.card.name)}</b>${r.fees?rs(r.fees)+' in fees':'No fees'}${r.confirm?'. May not take you until 21':r.points[0]?', but '+r.points[0][1]:''}</button>`).join('')}${d.ruledOut.map(([c,w])=>`<div class="gone"><span class="art">${cardArt(c.id)}</span><b>${esc(c.name)}</b>Out: ${w}</div>`).join('')}</div></div></section>`;
+const MODES=[['full','Pay it all'],['min','Pay only the minimum, for 6 months'],['none','Miss one bill']];
+function receipt(r){const k=costFor(r.card,r.limit),amt=Math.min(a.spend,r.limit||a.spend);if(!k)return`<div class="rc"><p>We can’t work this out, because we couldn’t find this card’s interest rate.</p></div>`;
+const b=runBills({amount:amt,bills:slip==='min'?7:2,policy:slip,...k,rate:slip==='none'?k.missRate||k.rate:k.rate}),sum=x=>b.reduce((s,y)=>s+y[x],0),t=costOf(b),cup=Math.round(t/20),row=(l,v)=>`<div><span>${l}</span><b>${rs(v)}</b></div>`;
+return`<div class="rc print" aria-live="polite">${row('What you bought',amt)}${sum('interest')?row('Interest',sum('interest')):''}${sum('fee')?row('Late fee',sum('fee')):''}${sum('gst')?row('GST on those',sum('gst')):''}<div class="t"><span>Extra you pay</span><b>${rs(t)}</b></div><p>${slip==='full'?'Paying on time costs nothing. This is the only good way to use a credit card.':slip==='min'?`After six months of paying, you still owe ${rs(b[6].principal)} of the ${rs(amt)}. The extra alone is about ${num(cup,'cup','cups')} of chai at ₹20.`:`That’s about ${num(cup,'cup','cups')} of chai at ₹20, for one missed date. It can also show up on your credit report.`}</p></div>`}
+const oops=r=>`<section class="oops"><div class="w o2"><div><h2>Now mess it up on purpose</h2><p>Say you put ${rs(Math.min(a.spend,r.limit||a.spend))} on ${esc(r.card.name)}. What do you do when the bill comes?</p><div class="opts" role="group" aria-label="What you do with the bill">${MODES.map(([m,l])=>`<button type="button" data-slip="${m}" aria-pressed="${m===slip}">${l}</button>`).join('')}</div></div><div id="rc" style="display:grid">${receipt(r)}</div></div></section>`;
+const sliceIt=()=>`<section class="plain" style="background:var(--sun)"><div class="w try"><div><span class="art">${cardArt('slice')}</span><p class="s under">Our drawing. ${L(REAL.slice,'See the real card')}</p></div><div><h2>${a.fd?'Rather not lock money away?':'No deposit?'} You could try slice</h2><p>It’s free, works on UPI and takes people from 18. You need a slice savings account first. It doesn’t say how it decides, so it may turn you down.</p><ul class="pts"><li class="no">The normal card’s limit isn’t tied to money you’ve saved, so it’s easier to spend more than you have.</li><li class="no">Missing one ${rs(a.spend)} bill would cost about ${rs(missBill(TRY.cost,a.spend))}.</li><li class="no">If it turns you down, it may offer slice S, a paid plan that gives you a limit backed by your own savings. It costs ₹299 a month or ₹2,999 a year. superCard also gives you a limit backed by your own money, from ₹500, with no yearly fee. (${L(U.slicePlan,'slice S')})</li></ul><p class="s">${TRY.posts.map(([t,u])=>`${t} (${L(u,site(u))})`).join(' ')}</p><p class="s">Check for yourself: ${L(U.sliceTerms,'who can apply')} and ${L(U.sliceFees,'what it charges')}.</p>${a.age==='21'?`<p class="s">From age 21 you could also try Roarbank. It takes students and needs no deposit, but it can turn you down too. (${L(U.roar,'who can apply')})</p>`:''}</div></div></section>`;
+const more=c=>{const l=REVIEWS[c.id]||[];return`<section class="plain"><div class="w"><h2>What people say about ${esc(c.name)}</h2>${l.length?`<p>One person’s experience each, from Indian money forums, in our words. We can’t check them, and they don’t affect which card we pick.</p><div class="says">${l.map(v=>`<div><b>${v.topic}</b><p>${v.text}</p><small>${KIND[v.kind]}${v.about?`. About ${v.about}`:''}. ${L(v.url,'Read it on '+site(v.url))}${v.year?`, ${v.year}`:', date not shown'}</small></div>`).join('')}</div>`:'<p>We looked, but found no useful first-hand posts about this card that we could open.</p>'}<div style="margin-top:26px"><details><summary>Where each number comes from</summary><div class="ft">${c.facts.map(f=>`<div><b>${f.label}</b><span>${f.text}${f.note?`<span class="n">${f.note}</span>`:''}</span>${L(f.src,ST[f.st]+(f.checked?`, checked ${f.checked}`:''))}</div>`).join('')}</div></details></div></div></section>`};
+const WAIT={age:['Too early, for now','We found no bank that gives a main card to someone under 18.',['Use UPI or a debit card for now.','If you want a head start, begin putting a little aside for a deposit.']],
+short:['Put the cards down','Running out most months is the clearest sign that a card would cost you money. A bill you can’t clear starts charging interest straight away.',['Try three months of finishing with even ₹500 left.','Keep using UPI from your account, where you can’t spend what you don’t have.','Then come back. The cards will still be here.']],
+deposit:['Save a deposit first','With no salary, the surest way to get a card is to lock some money in a fixed deposit. Some cards start at ₹500 to ₹1,000, so it doesn’t take much.',['Don’t borrow to make the deposit.','Another route is an add-on card on a parent’s account. It’s for people 18 or older, and your parent has to pay the bill.']]};
+function result(){const d=decide(full(),CARDS),top='<div class="w" style="padding-top:16px"><p class="brand" style="margin:0">First card check</p></div>',chg=`<div class="w"><h3>Change an answer</h3>${mine()}</div>`;
+if(d.verdict==='wait'){const T=WAIT[d.why];$('out').innerHTML=`${top}<div class="w win"><div class="fan" aria-hidden="true" style="height:210px;margin:0">${[-14,-5,4,13].map(r=>`<span style="position:absolute;left:50%;top:20px;width:210px;aspect-ratio:320/202;margin-left:-105px;border:4px solid var(--ink);border-radius:14px;transform:rotate(${r}deg);background:repeating-linear-gradient(45deg,#fff 0 7px,var(--red) 7px 17px)"></span>`).join('')}</div><div><h2 class="big" id="verdict" tabindex="-1">${T[0]}</h2><p>${T[1]}</p><ul class="pts">${T[2].map(x=>`<li>${x}</li>`).join('')}</ul></div></div>${chg}${d.why==='deposit'?sliceIt():''}`;return}
+const i=view===null?0:view,r=d.ranked[i];$('out').innerHTML=top+winner(r,view,d)+chg+oops(r)+strip(d,i)+more(r.card)+sliceIt()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const D=b.dataset;
+if(D.hold){held=held===D.hold?null:D.hold;fan()}
+else if('ans'in D){a[QS[step].k]=D.ans;next()}else if('next'in D)next()
+else if('prev'in D){step--;msg='';held=null;fan();ask(true)}
+else if('edit'in D)edit(+D.edit)
+else if('again'in D){a=fresh();done=false;edit(0)}
+else if('flip'in D){const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);track('flipped-card')}
+else if('view'in D){const x=document.querySelector('.strip'),s=x?x.scrollLeft:0;view=+D.view;result();const y=document.querySelector('.strip');if(y)y.scrollLeft=s;scrollTo({top:0});$('verdict').focus({preventScroll:true})}
+else if(D.slip){slip=D.slip;const d=decide(full(),CARDS);$('rc').innerHTML=receipt(d.ranked[view||0]);document.querySelectorAll('[data-slip]').forEach(z=>z.setAttribute('aria-pressed',z===b));track('tried-a-slip')}
+else if(b.href)track(/technofino|desidime/.test(b.href)?'opened-review':'opened-bank-page')});
+document.addEventListener('input',e=>{if(e.target.id==='qr')slide()});addEventListener('resize',fan);
+$('read').textContent=READ;$('held').innerHTML=HELD.map(h=>`<div><b>${esc(h[0])}</b><span>${esc(h[1])}. ${L(h[2],'Source')}</span></div>`).join('');
+const allF=[...CARDS,TRY].flatMap(c=>c.facts),ok=allF.filter(f=>f.checked).length;$('hand').textContent=ok===allF.length?'Every number has been checked by hand.':ok?`${ok} of ${allF.length} numbers checked by hand so far.`:'Draft: numbers not yet checked by hand.';
+fan();ask();
 }
 </script></body></html>

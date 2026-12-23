@@ -156,4 +156,7 @@ const HELD = [
   ['ZET cards', 'the app can give you a card from IOB, SBM or DCB, each with different terms', 'https://zetapp.in/zet-fd-credit-card'],
   ['Novio cards', 'the app can give you a card from IOB, SBM or DCB, each with different terms', 'https://play.google.com/store/apps/details?id=com.novio.customer&hl=en_IN'],
 ];
-if (typeof module !== 'undefined') module.exports = { CARDS, HELD, TRY, READ };
+// Official page where the real card is shown.
+const REAL = { super: 'https://www.utkarsh.bank.in/personal/cards/credit-card/supercard', wish: U.wish, ksm: U.ksm, sury: 'https://suryoday.bank.in/personal/cards/credit-cards/secured-ssfb-rupay-platinum/', earn: U.earn, kotak: U.kotakInfo, go: U.hdfcGo,
+  one: 'https://www.getonecard.app/', wow: U.wow, nomo: U.auCard, axis: U.axisCard, prime: U.bob, icici: U.icici, slice: 'https://slice.bank.in/' };
+if (typeof module !== 'undefined') module.exports = { CARDS, HELD, TRY, READ, REAL };

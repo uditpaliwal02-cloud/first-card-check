@@ -10,6 +10,7 @@ A five-question tool for students in India with no salary. It picks a credit car
 | `src/reviews.js` | Short summaries of cardholders' forum posts, with links |
 | `src/rules.js` | How a card is picked. These are the product decisions |
 | `src/engine.js` | Interest, late fee and GST calculator |
+| `src/art.js` | Our own card drawings, in the style of old Indian matchbox labels |
 | `src/page.html` | The page |
 | `build.py` | Joins them into `index.html` |
 | `First card number check.xlsx` | Checklist for checking every number by hand |
