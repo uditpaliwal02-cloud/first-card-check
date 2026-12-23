@@ -1,4 +1,6 @@
-# First card check
+# Maachis
+
+*Your first credit card is a match. Handy. Also burns.*
 
 A five-question tool for students in India with no salary. It picks a credit card backed by a fixed deposit, or tells you to wait, and shows what one slip would cost on that card.
 
@@ -11,6 +13,7 @@ A five-question tool for students in India with no salary. It picks a credit car
 | `src/rules.js` | How a card is picked. These are the product decisions |
 | `src/engine.js` | Interest, late fee and GST calculator |
 | `src/art.js` | Our own card drawings, in the style of old Indian matchbox labels |
+| `src/fx.js` | Fire, sparks and sound. The page works without them |
 | `src/page.html` | The page |
 | `build.py` | Joins them into `index.html` |
 | `First card number check.xlsx` | Checklist for checking every number by hand |
@@ -38,6 +41,6 @@ Test: `node test/engine.test.js && node test/rules.test.js`. Build: `python3 bui
 
 **Adding a review:** read the whole thread, including how it ended. Summarise it in your own words, link it, give the year, and don't name anyone. Keep it only if it's first-hand and could change a student's decision (approval, UPI, the deposit, charges, limits, credit score, support). Reviews never affect the pick.
 
-**Measuring it:** events, funnel and targets are in `METRICS.md`. Counting is off until a GoatCounter code is set in `src/page.html`. It counts steps, never answers.
+**Measuring it:** events, funnel and targets are in `METRICS.md`. Counting runs through GoatCounter on the live site only. It counts steps, never answers.
 
 Not connected with any bank. Information, not financial advice. Code written with AI assistance.

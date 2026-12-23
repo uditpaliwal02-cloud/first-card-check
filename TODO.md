@@ -9,10 +9,11 @@ Last updated 23 December 2026. Status: the tool works. No number has been checke
 - [ ] **Try CardCheck, CreditPlanner and PickMyCard yourself.** The README says what they don't do. Confirm it.
 - [ ] **Watch 5 to 10 students use it** without helping them. Write down where they get stuck and whether they agree with the card it picks.
 - [ ] **Change at least one rule because of what they say,** and note why.
-- [ ] **Make a GoatCounter account** (free) and send Claude the code, so visits are counted before anyone gets the link.
 - [ ] **Write one guess before launch,** such as "half the people stop at the deposit question". Then see if you were right. The full plan is in `METRICS.md`.
 - [ ] **Decide if counting half the cashback is fair.** It's `countBack` in `src/rules.js`.
 - [ ] **Decide if two years of fees is the right comparison.** It's `feeYears` in `src/rules.js`.
+
+- [ ] **Look at firstcardcheck.goatcounter.com** a day after sharing the link. Check first whether people get past the match.
 
 ## Claude
 
@@ -33,7 +34,6 @@ Needs Udit's PC with the Claude in Chrome extension:
 After Udit's checks:
 
 - [ ] Set the `checked` date on each number he confirmed, fix the ones he didn't, and rebuild.
-- [ ] Turn on counting with Udit's GoatCounter code (`COUNTER` in `src/page.html`). The page already says so when it's on.
 - [ ] Before sharing the link: remove the `noindex` line from `src/page.html` so search engines can list the page.
 - [ ] Read every bank page again every few months. Card terms change often.
 

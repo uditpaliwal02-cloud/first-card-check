@@ -9,7 +9,8 @@
 | Step | Event | What a big drop means |
 |---|---|---|
 | Opens the page | page view | |
-| Answers the first question | `started` | The first screen doesn't explain itself |
+| Lights the match | `lit-match` | The opening is confusing. Make "Light it for me" bigger, or cut it |
+| Answers the first question | `started` | The first question puts people off |
 | Says how much they can lock away | `answered-fd` | "Lock away" is confusing or scary |
 | Gets an answer | `finished` | Too many questions |
 | Opens the real card | `opened-real-card` | They don't trust or like the pick |
